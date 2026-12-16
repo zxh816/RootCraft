@@ -1,0 +1,2756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RootCraft" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <title>RootCraft Mobile & 15K · 雅思词根词缀精研引擎</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .safe-pb {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900 pb-16 lg:pb-0">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90">
+    <div class="max-w-[1520px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- 左侧品牌与移动端侧边栏按钮 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 active:scale-95 transition cursor-pointer" aria-label="打开词根目录">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold shadow-sm">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-bold text-slate-900 text-sm sm:text-base tracking-tight">RootCraft</h1>
+              <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-50 text-amber-700 rounded-md border border-amber-200/80">IELTS</span>
+            </div>
+            <p class="text-[11px] text-slate-500 hidden xl:block" id="lexiconStatsBadge">IndexedDB · 词根词缀发动机</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 全局搜索框（带即时查词浮层） -->
+      <div class="flex-1 max-w-md relative">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="搜单词、词根、释义 (Ctrl+K)..."
+            class="w-full pl-9 pr-12 py-1.5 sm:py-2 bg-slate-100/90 hover:bg-slate-100 focus:bg-white text-xs sm:text-sm rounded-xl border border-transparent focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 outline-none transition"
+          />
+          <kbd class="hidden md:inline-block absolute right-7 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono-code text-slate-400 bg-white border border-slate-200 rounded">⌘K</kbd>
+          <button id="clearSearchBtn" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <!-- 即时查词下拉框 -->
+        <div id="instantSearchDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 max-h-96 overflow-y-auto divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- 右侧功能按钮区 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- 今日目标与连续打卡胶囊按钮 -->
+        <button
+          id="openDailyStatsModalBtn"
+          class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200/80 text-amber-900 text-xs font-medium transition cursor-pointer"
+          title="查看今日目标、打卡热力图与生词本"
+        >
+          <span class="text-sm leading-none">🔥</span>
+          <span class="hidden sm:inline font-semibold"><span id="streakDaysCount">1</span>天</span>
+          <span class="font-mono-code text-amber-700 font-bold"><span id="todayProgressCount">0</span>/<span id="todayGoalTarget">20</span></span>
+        </button>
+
+        <!-- 今日背诵（主流背词刷卡流）切换 -->
+        <button
+          id="startDailySessionBtn"
+          class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-[0.98] cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="dailySessionBtnText">今日背词</span>
+        </button>
+
+        <!-- 练习模式切换 -->
+        <button
+          id="toggleQuizBtn"
+          class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-[0.98] cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          <span id="toggleQuizText">实战练习</span>
+        </button>
+
+        <!-- 导入本地词库 -->
+        <button
+          id="openImportModalBtn"
+          class="p-2 sm:px-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer"
+          title="批量导入 15,000+ JSON/CSV 词库"
+        >
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden xl:inline">导入</span>
+        </button>
+
+        <!-- 导出/脚本/重置菜单 -->
+        <button
+          id="openJsonModalBtn"
+          class="p-2 sm:px-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer"
+          title="导出 JSON 与 15,000 词脚本"
+        >
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          <span class="hidden xl:inline">15K脚本</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主体容器 -->
+  <div class="max-w-[1520px] mx-auto w-full flex relative min-h-[calc(100vh-4rem)]">
+    <!-- 移动端遮罩 -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- 左侧：词根分类与索引导航 -->
+    <aside id="leftSidebar" class="fixed lg:sticky top-14 sm:top-16 left-0 z-40 w-[85vw] max-w-[330px] lg:w-80 h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] bg-white border-r border-slate-200/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+      <div class="p-3.5 border-b border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">雅思话题词根分类</span>
+          <span id="rootCountBadge" class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">0 组</span>
+        </div>
+        <div id="categoryTabs" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="rootListContainer" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
+    </aside>
+
+    <!-- 右侧主工作区 -->
+    <main class="flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8">
+      <!-- 模式 C：今日背诵沉浸刷卡流 -->
+      <div id="dailySessionWorkspace" class="hidden max-w-2xl mx-auto animate-fade-up space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-3 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">今日背词计划</span>
+              <span class="text-xs text-slate-500">今日已背 <strong id="sessionDoneNum" class="text-slate-800">0</strong> / 目标 <strong id="sessionGoalNum" class="text-slate-800">20</strong> 词</span>
+            </div>
+            <button id="exitDailySessionBtn" class="text-xs font-medium text-slate-500 hover:text-indigo-600 px-2.5 py-1 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+              返回词根图谱
+            </button>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="dailySessionProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="p-6 sm:p-8 text-center border-b border-slate-100 bg-gradient-to-b from-slate-50/80 to-white">
+            <div class="flex items-center justify-between mb-4 min-h-[2rem]">
+              <span id="sessionCardRootTag" class="hidden text-xs font-mono-code px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">词根提示</span>
+              <span class="flex-1"></span>
+              <button id="sessionStarBtn" class="p-2 rounded-xl text-slate-400 hover:text-amber-500 hover:bg-amber-50 transition cursor-pointer" title="加入生词本">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                </svg>
+              </button>
+            </div>
+
+            <h2 id="sessionWordTitle" class="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight mb-2">mitigate</h2>
+            <div class="flex items-center justify-center gap-2 mb-4">
+              <span id="sessionWordPhonetic" class="text-sm font-mono-code text-slate-500">/ˈmɪtɪɡeɪt/</span>
+              <button id="sessionSpeakBtn" class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition cursor-pointer" title="朗读发音">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+              </button>
+            </div>
+
+            <p id="sessionContextHint" class="text-xs sm:text-sm text-slate-600 italic max-w-lg mx-auto bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200/70"></p>
+          </div>
+
+          <div id="sessionRevealArea" class="hidden p-5 sm:p-7 space-y-4 bg-white animate-fade-up">
+            <div class="text-center">
+              <div id="sessionDefinitions" class="text-lg sm:text-xl font-bold text-slate-900"></div>
+              <div id="sessionMorphemeLine" class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-xs"></div>
+              <p id="sessionLogicText" class="mt-2 text-xs sm:text-sm text-amber-800 bg-amber-50/80 border border-amber-200/70 rounded-xl px-3.5 py-2 inline-block"></p>
+            </div>
+            <div id="sessionExampleFull" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs sm:text-sm text-slate-600"></div>
+          </div>
+
+          <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200/80">
+            <div id="sessionPreRevealBtns" class="grid grid-cols-2 gap-3">
+              <button id="sessionShowHintBtn" class="py-3 px-4 rounded-xl bg-white hover:bg-amber-50 text-amber-700 border border-amber-200 text-sm font-semibold transition cursor-pointer">
+                词根提示一下
+              </button>
+              <button id="sessionRevealBtn" class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                查看释义与拆解
+              </button>
+            </div>
+
+            <div id="sessionPostRevealBtns" class="hidden grid grid-cols-3 gap-2.5">
+              <button id="rateHardBtn" class="py-3 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                不认识 · 稍后重背
+              </button>
+              <button id="rateVagueBtn" class="py-3 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                有点模糊 · 记一笔
+              </button>
+              <button id="rateEasyBtn" class="py-3 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                完全认识 · 下一个
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模式 A：词根树与单卡精学工作区 -->
+      <div id="studyWorkspace" class="space-y-4 sm:space-y-6 max-w-5xl mx-auto">
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="activeRootCategory" class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">学术论证与逻辑</span>
+                <span id="activeRootOrigin" class="text-xs text-slate-500">词源：拉丁语</span>
+              </div>
+              <div class="flex items-baseline gap-3">
+                <h2 id="activeRootTitle" class="text-2xl sm:text-3xl font-bold font-mono-code text-slate-900 tracking-tight">-tain- / -ten-</h2>
+                <span id="activeRootMeaning" class="text-base sm:text-lg font-semibold text-amber-700">拿，持，保持</span>
+              </div>
+              <p id="activeRootTip" class="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed"></p>
+            </div>
+
+            <div class="flex items-center gap-2.5 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/70 shrink-0 self-start md:self-center">
+              <div class="text-right">
+                <div class="text-[11px] text-slate-500">同根核心词族</div>
+                <div id="activeRootWordCount" class="text-base font-bold text-slate-800">0 个</div>
+              </div>
+              <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm">树</div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-100">
+            <div class="text-xs font-medium text-slate-400 mb-2.5 flex items-center justify-between">
+              <span>点击切换同词根单词（详情页支持左右滑动翻词）：</span>
+              <span class="hidden sm:inline text-slate-400">支持键盘 ← / → 切换</span>
+            </div>
+            <div id="derivedWordsGrid" class="flex flex-wrap gap-2"></div>
+          </div>
+        </section>
+
+        <!-- 单卡深度解析区 -->
+        <section id="wordDetailCard" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden animate-fade-up touch-pan-y">
+          <div class="px-4 sm:px-6 py-2.5 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between">
+            <button id="prevWordBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-indigo-600 border border-transparent hover:border-slate-200 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>上一词</span>
+            </button>
+            <span id="wordPositionIndicator" class="text-[11px] font-mono-code text-slate-400">1 / 4</span>
+            <button id="nextWordBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-indigo-600 border border-transparent hover:border-slate-200 transition cursor-pointer">
+              <span>下一词</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="p-4 sm:p-7 border-b border-slate-100 bg-gradient-to-r from-slate-50/80 via-white to-indigo-50/30">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <h3 id="detailWord" class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">sustain</h3>
+                  <span id="detailPhonetic" class="text-xs sm:text-sm font-mono-code text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">/səˈsteɪn/</span>
+                  <span id="detailIeltsTag" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200/80">写作替换</span>
+                  <button
+                    id="speakWordBtn"
+                    class="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 transition active:scale-95 cursor-pointer"
+                    title="朗读美音"
+                  >
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                  </button>
+                </div>
+                <div id="detailDefinitions" class="mt-2.5 text-sm sm:text-lg font-medium text-slate-800"></div>
+              </div>
+
+              <!-- 收藏生词本 & 标记已掌握 -->
+              <div class="flex items-center gap-2 self-start sm:self-center w-full sm:w-auto">
+                <button
+                  id="toggleStarWordBtn"
+                  class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-amber-50 text-slate-400 hover:text-amber-500 transition cursor-pointer active:scale-95 shrink-0"
+                  title="收藏到生词本"
+                >
+                  <svg id="detailStarIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                  </svg>
+                </button>
+                <button
+                  id="toggleMasteredBtn"
+                  class="flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer active:scale-[0.98]"
+                ></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 词素拆解公式图 -->
+          <div class="p-4 sm:p-7 border-b border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">词素拆解公式 (Morpheme Breakdown)</span>
+              <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs bg-indigo-500 inline-block"></i>前缀</span>
+                <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs bg-amber-500 inline-block"></i>核心词根</span>
+                <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></i>后缀</span>
+              </div>
+            </div>
+
+            <div id="morphemeFormulaContainer" class="flex flex-wrap items-center gap-2 sm:gap-3"></div>
+
+            <div class="mt-4 p-3.5 sm:p-4 rounded-xl bg-amber-50/70 border border-amber-200/70 flex items-start gap-2.5">
+              <span class="text-amber-600 font-bold text-sm mt-0.5">💡</span>
+              <div>
+                <div class="text-xs font-semibold text-amber-900 mb-0.5">词源记忆串联逻辑</div>
+                <p id="detailLogic" class="text-xs sm:text-sm text-amber-950/90 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 地道雅思双语例句 -->
+          <div class="p-4 sm:p-7 border-b border-slate-100">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3.5">雅思语境双语例句 (Contextual Examples)</div>
+            <div id="examplesContainer" class="space-y-3"></div>
+          </div>
+
+          <!-- 个人助记笔记区 -->
+          <div class="p-4 sm:p-7 bg-slate-50/60">
+            <div class="flex items-center justify-between mb-2">
+              <label for="wordNoteInput" class="text-xs font-semibold uppercase tracking-wider text-slate-500">我的雅思写作/口语助记笔记</label>
+              <span id="noteSavedIndicator" class="text-[11px] text-emerald-600 opacity-0 transition-opacity">已自动保存至 IndexedDB</span>
+            </div>
+            <textarea
+              id="wordNoteInput"
+              rows="2"
+              placeholder="在此记录你的同义替换（如 mitigate ≈ alleviate）、写作搭配或易混辨析..."
+              class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white rounded-xl border border-slate-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 outline-none transition resize-none"
+            ></textarea>
+          </div>
+        </section>
+      </div>
+
+      <!-- 模式 B：词根猜词 & 雅思形近易混词实战练习 -->
+      <div id="quizWorkspace" class="hidden max-w-3xl mx-auto animate-fade-up space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl border border-slate-200/90 shadow-xs">
+          <div class="flex items-center gap-1.5">
+            <button id="tabDeductionBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition cursor-pointer">
+              词根推词义训练
+            </button>
+            <button id="tabDiscriminationBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+              雅思同根/易混词辨析
+            </button>
+          </div>
+          <button id="backToStudyBtn" class="px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-indigo-600 transition cursor-pointer">
+            ← 返回精学图谱
+          </button>
+        </div>
+
+        <!-- 子模式 1：词根推词义 -->
+        <div id="deductionQuizPanel" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+          <div class="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <div>
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700">构词推导测验</span>
+              <h2 class="text-base sm:text-xl font-bold text-slate-900 mt-1">根据提示的词根线索，推导生词释义</h2>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-slate-500">当前得分</div>
+              <div class="text-lg font-bold text-indigo-600 font-mono-code"><span id="quizScore">0</span> / <span id="quizTotal">0</span></div>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-8 space-y-6">
+            <div class="text-center space-y-3 py-3 px-4 rounded-2xl bg-gradient-to-b from-slate-50 to-white border border-slate-200/70">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-xs text-amber-800">
+                <span>词根线索：</span>
+                <strong id="quizRootHint" class="font-mono-code">-tain-</strong>
+                <span>=</span>
+                <strong id="quizRootMeaningHint">拿，持，保持</strong>
+              </div>
+              <div id="quizTargetWord" class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">sustain</div>
+              <div id="quizTargetPhonetic" class="text-xs sm:text-sm font-mono-code text-slate-400">/səˈsteɪn/</div>
+            </div>
+
+            <div id="quizOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+            <div id="quizFeedbackBox" class="hidden p-4 rounded-xl border text-sm space-y-1.5">
+              <div id="quizFeedbackTitle" class="font-bold"></div>
+              <div id="quizFeedbackDetail" class="text-slate-600 text-xs sm:text-sm leading-relaxed"></div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button id="nextQuizBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition cursor-pointer">
+                下一题 →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 子模式 2：雅思形近/同根词辨析 -->
+        <div id="discriminationQuizPanel" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+          <div class="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <div>
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-50 text-amber-700">雅思阅读/写作高频陷阱</span>
+              <h2 class="text-base sm:text-xl font-bold text-slate-900 mt-1">易混同根/形近词语境辨析</h2>
+            </div>
+            <div class="text-xs font-mono-code text-slate-500">题组 <span id="discProgressText">1 / 6</span></div>
+          </div>
+
+          <div class="p-5 sm:p-8 space-y-6">
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="text-xs font-semibold text-indigo-600">请选择最符合语境的单词填入空格：</div>
+              <p id="discSentenceEn" class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed"></p>
+              <p id="discSentenceZh" class="text-xs sm:text-sm text-slate-500"></p>
+            </div>
+
+            <div id="discOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+            <div id="discFeedbackBox" class="hidden p-4 rounded-xl border text-sm space-y-1.5">
+              <div id="discFeedbackTitle" class="font-bold"></div>
+              <div id="discFeedbackDetail" class="text-slate-600 text-xs sm:text-sm leading-relaxed"></div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button id="nextDiscBtn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition cursor-pointer">
+                下一组辨析 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 移动端底部 App 导航栏 -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-pb">
+    <div class="grid grid-cols-5 h-14">
+      <button id="navRootsTab" class="flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-indigo-600 active:bg-slate-50 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+        <span class="text-[10px] font-medium">词根星系</span>
+      </button>
+      <button id="navStudyTab" class="flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-semibold active:bg-slate-50 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="text-[10px]">词根精学</span>
+      </button>
+      <button id="navDailyTab" class="flex flex-col items-center justify-center gap-0.5 text-emerald-600 font-semibold active:bg-slate-50 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-[10px]">今日背词</span>
+      </button>
+      <button id="navQuizTab" class="flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-indigo-600 active:bg-slate-50 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+        <span class="text-[10px] font-medium">实战练习</span>
+      </button>
+      <button id="navManageTab" class="flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-indigo-600 active:bg-slate-50 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span class="text-[10px] font-medium">打卡统计</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 模态框 3：今日学习目标、14天打卡日历与生词本 -->
+  <div id="dailyStatsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden animate-fade-up">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">学习档案 · 今日目标与生词本</h3>
+          <p class="text-xs text-slate-500 mt-0.5">每日自动记录学习轨迹，支持自定义每日目标与生词本复习</p>
+        </div>
+        <button id="closeDailyStatsModalBtn" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 text-center">
+            <div class="text-xs text-amber-700 font-medium">今日已背</div>
+            <div class="text-2xl font-bold text-amber-900 font-mono-code mt-1"><span id="modalTodayDone">0</span><span class="text-xs font-normal">/<span id="modalTodayTarget">20</span></span></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200/80 text-center">
+            <div class="text-xs text-indigo-700 font-medium">连续打卡</div>
+            <div class="text-2xl font-bold text-indigo-900 font-mono-code mt-1"><span id="modalStreakDays">1</span> <span class="text-xs font-normal">天</span></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-center">
+            <div class="text-xs text-emerald-700 font-medium">累计掌握</div>
+            <div class="text-2xl font-bold text-emerald-900 font-mono-code mt-1"><span id="modalTotalMastered">0</span><span class="text-xs font-normal">/<span id="modalTotalLexicon">0</span></span></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200/80 text-center">
+            <div class="text-xs text-rose-700 font-medium">生词本收藏</div>
+            <div class="text-2xl font-bold text-rose-900 font-mono-code mt-1" id="modalStarredCount">0</div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-semibold text-slate-800">每日学习目标设定</div>
+            <div class="text-xs text-slate-500">选择每天计划攻克的雅思词汇数量</div>
+          </div>
+          <div id="goalPresetBtns" class="flex items-center gap-1.5">
+            <button data-goal="15" class="px-3 py-1.5 rounded-lg text-xs font-mono-code font-semibold border transition cursor-pointer">15词</button>
+            <button data-goal="20" class="px-3 py-1.5 rounded-lg text-xs font-mono-code font-semibold border transition cursor-pointer">20词</button>
+            <button data-goal="30" class="px-3 py-1.5 rounded-lg text-xs font-mono-code font-semibold border transition cursor-pointer">30词</button>
+            <button data-goal="50" class="px-3 py-1.5 rounded-lg text-xs font-mono-code font-semibold border transition cursor-pointer">50词</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">近 14 天背词打卡记录</span>
+            <span class="text-xs text-slate-400">达标显示深绿色</span>
+          </div>
+          <div id="studyHeatmapGrid" class="grid grid-cols-7 gap-2"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">我的生词本 / 重点收藏</span>
+            <button id="reviewStarredBtn" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">用今日背词流专项复习生词 →</button>
+          </div>
+          <div id="starredWordsList" class="max-h-48 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框 1：导入本地 JSON / CSV 词库 -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-xl overflow-hidden animate-fade-up">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">导入本地 15,000+ 词库 (IndexedDB)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">支持几十 MB 大容量 JSON 或 GitHub 开源 CSV 直接写入本地数据库</p>
+        </div>
+        <button id="closeImportModalBtn" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <label id="importDropZone" class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-2xl bg-slate-50/70 hover:bg-indigo-50/30 transition cursor-pointer p-4 text-center">
+          <svg class="w-8 h-8 text-indigo-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+          <span class="text-sm font-medium text-slate-700">点击选择或拖拽 <code class="text-indigo-600">.json</code> / <code class="text-indigo-600">.csv</code> 词库文件</span>
+          <span class="text-xs text-slate-400 mt-1">支持 15,000+ 词库分片事务导入</span>
+          <input id="lexiconFileInput" type="file" accept=".json,.csv" class="hidden" />
+        </label>
+
+        <div class="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+          <span>导入模式：</span>
+          <div class="flex items-center gap-4">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="importMode" value="merge" checked class="text-indigo-600" />
+              <span>合并扩充现有词库</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="importMode" value="replace" class="text-indigo-600" />
+              <span>覆盖替换全部词库</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="importStatusBox" class="hidden text-xs p-3 rounded-xl border"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框 2：导出 JSON / 15,000 词并发脚本 / 重置数据 -->
+  <div id="jsonModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden animate-fade-up">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">15,000 词自动化生产脚本 & 数据导出</h3>
+          <p class="text-xs text-slate-500 mt-0.5">下载 Python 异步并发脚本批量生成 15,000 词后直接导入本引擎</p>
+        </div>
+        <button id="closeJsonModalBtn" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="copyJsonBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+            复制完整词库 JSON
+          </button>
+          <button id="downloadJsonBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition cursor-pointer">
+            导出完整 JSON
+          </button>
+          <button id="downloadPythonBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer">
+            下载 15,000 词并发脚本 (.py)
+          </button>
+        </div>
+        <button id="resetProgressBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer">
+          清空重置数据库
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-2 gap-4 bg-slate-950 text-slate-100 font-mono-code text-xs leading-relaxed">
+        <div class="flex flex-col">
+          <div class="text-slate-400 mb-2 font-sans text-xs font-semibold">当前词库 JSON 预览：</div>
+          <pre id="jsonPreviewCode" class="whitespace-pre-wrap break-all bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 overflow-x-auto max-h-80"></pre>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-amber-400 font-sans text-xs font-semibold">15,000 词并发补全流水线 (build_15k_ielts_lexicon.py)：</span>
+            <button id="copyPythonBtn" class="text-[11px] font-sans text-indigo-400 hover:underline cursor-pointer">复制脚本</button>
+          </div>
+          <pre id="pythonScriptCode" class="whitespace-pre-wrap break-all bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 overflow-x-auto max-h-80 text-emerald-300"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toastBanner" class="fixed bottom-16 lg:bottom-5 right-4 sm:right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. IndexedDB 大容量存储引擎 (支持 15,000+ 词与 800+ 词根持久化)
+     * ============================================================================
+     */
+    const RootCraftDB = {
+      dbName: "RootCraft_IELTS_15K_DB",
+      version: 1,
+      db: null,
+      async init() {
+        if (this.db) return this.db;
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(this.dbName, this.version);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("lexicon")) {
+              db.createObjectStore("lexicon", { keyPath: "root_id" });
+            }
+            if (!db.objectStoreNames.contains("meta")) {
+              db.createObjectStore("meta", { keyPath: "key" });
+            }
+          };
+          req.onsuccess = e => {
+            this.db = e.target.result;
+            resolve(this.db);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async getAllLexicon() {
+        const db = await this.init();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("lexicon", "readonly");
+          const store = tx.objectStore("lexicon");
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async saveLexiconBatch(rootsArray, replaceAll = false) {
+        const db = await this.init();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("lexicon", "readwrite");
+          const store = tx.objectStore("lexicon");
+          if (replaceAll) store.clear();
+          for (const item of rootsArray) {
+            store.put(item);
+          }
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      },
+      async getMeta(key, fallback) {
+        const db = await this.init();
+        return new Promise(resolve => {
+          const tx = db.transaction("meta", "readonly");
+          const req = tx.objectStore("meta").get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.value : fallback);
+          req.onerror = () => resolve(fallback);
+        });
+      },
+      async setMeta(key, value) {
+        const db = await this.init();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("meta", "readwrite");
+          tx.objectStore("meta").put({ key, value });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      },
+      async clearAll() {
+        const db = await this.init();
+        return new Promise(resolve => {
+          const tx = db.transaction(["lexicon", "meta"], "readwrite");
+          tx.objectStore("lexicon").clear();
+          tx.objectStore("meta").clear();
+          tx.oncomplete = () => resolve();
+        });
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. 雅思核心词根词缀精研种子库 (IELTS 6.5 - 8.5 Academic Lexicon)
+     * ============================================================================
+     */
+    const BASE_LEXICON_DATA = [
+      {
+        root_id: "ielts_tain",
+        root: "-tain- / -ten- / -tin-",
+        meaning: "拿，持，保持",
+        category: "学术论证与逻辑",
+        origin: "拉丁语 tenere (to hold)",
+        tip: "雅思阅读与大作文绝对高频词根，表示“抓住某物或维持某种状态”。",
+        words: [
+          {
+            word: "sustain", phonetic: "/səˈsteɪn/", pos: "v.", ielts_tag: "写作替换",
+            morphemes: [
+              { part: "sus-", type: "prefix", meaning: "在下面" },
+              { part: "tain", type: "root", meaning: "支撑，握住" }
+            ],
+            logic: "在底部一直托住不让垮掉 -> 维持，支撑（常用于可持续发展 sustainable）",
+            definitions: ["v. 维持，保持；支撑；遭受（损失）"],
+            examples: [{ en: "Renewable energy is essential to sustain long-term economic growth.", zh: "可再生能源对于维持长期经济增长至关重要。" }]
+          },
+          {
+            word: "retain", phonetic: "/rɪˈteɪn/", pos: "v.", ielts_tag: "阅读高频",
+            morphemes: [
+              { part: "re-", type: "prefix", meaning: "向后，持续" },
+              { part: "tain", type: "root", meaning: "握住" }
+            ],
+            logic: "一直握在手里不放开 -> 保留，保持，记住",
+            definitions: ["v. 保留，保持；留住（人才）；记住"],
+            examples: [{ en: "Historic buildings should be retained to preserve cultural identity.", zh: "应当保留历史建筑以维护文化认同感。" }]
+          },
+          {
+            word: "attain", phonetic: "/əˈteɪn/", pos: "v.", ielts_tag: "写作替换",
+            morphemes: [
+              { part: "at-", type: "prefix", meaning: "朝向，到达" },
+              { part: "tain", type: "root", meaning: "触及，握住" }
+            ],
+            logic: "伸手触及并握住目标 -> 达到，获得（较高水平或目标）",
+            definitions: ["v. 达到，获得，实现"],
+            examples: [{ en: "Students need consistent practice to attain a band 8 in IELTS.", zh: "学生需要持续练习才能在雅思中取得 8 分。" }]
+          },
+          {
+            word: "pertain", phonetic: "/pəˈteɪn/", pos: "v.", ielts_tag: "学术词汇",
+            morphemes: [
+              { part: "per-", type: "prefix", meaning: "贯穿，完全" },
+              { part: "tain", type: "root", meaning: "持有" }
+            ],
+            logic: "始终与某事物连在一起 -> 与……有关，适用于（pertain to）",
+            definitions: ["v. 与……有关；适用于；附属"],
+            examples: [{ en: "The new regulations pertain specifically to carbon emissions.", zh: "新法规专门针对碳排放问题。" }]
+          }
+        ]
+      },
+      {
+        root_id: "ielts_mitig",
+        root: "-mitig- / -litig- / -instig-",
+        meaning: "驱使，温和，法律行动",
+        category: "社会变迁与治理",
+        origin: "拉丁语 agere / mitis",
+        tip: "雅思大作文“解决问题类”黄金替换词组，mitigate 完美替换 reduce / solve。",
+        words: [
+          {
+            word: "mitigate", phonetic: "/ˈmɪtɪɡeɪt/", pos: "v.", ielts_tag: "写作替换",
+            morphemes: [
+              { part: "miti-", type: "root", meaning: "温和，柔软" },
+              { part: "-ate", type: "suffix", meaning: "动词后缀，使……" }
+            ],
+            logic: "使尖锐的问题变得温和 -> 缓和，减轻（问题、痛苦或影响）",
+            definitions: ["v. 缓和，减轻，使平息"],
+            examples: [{ en: "Governments must take urgent steps to mitigate climate change.", zh: "各国政府必须采取紧急措施来减缓气候变化。" }]
+          },
+          {
+            word: "litigate", phonetic: "/ˈlɪtɪɡeɪt/", pos: "v.", ielts_tag: "阅读高频",
+            morphemes: [
+              { part: "lit-", type: "root", meaning: "诉讼，争端" },
+              { part: "-ig-", type: "root", meaning: "驱使，做" },
+              { part: "-ate", type: "suffix", meaning: "动词后缀" }
+            ],
+            logic: "推动争端进入法庭程序 -> 起诉，打官司",
+            definitions: ["v. 提出诉讼，打官司"],
+            examples: [{ en: "Corporations often prefer to settle disputes privately rather than litigate.", zh: "企业通常倾向于私下解决纠纷而非对簿公堂。" }]
+          },
+          {
+            word: "instigate", phonetic: "/ˈɪnstɪɡeɪt/", pos: "v.", ielts_tag: "学术词汇",
+            morphemes: [
+              { part: "in-", type: "prefix", meaning: "向内，向上" },
+              { part: "stig", type: "root", meaning: "刺，激励" },
+              { part: "-ate", type: "suffix", meaning: "动词后缀" }
+            ],
+            logic: "在背后用针刺一下促使其行动 -> 发起，鼓动，煽动",
+            definitions: ["v. 发起（改革/调查）；鼓动，煽动"],
+            examples: [{ en: "The government instigated a formal inquiry into public transport safety.", zh: "政府就公共交通安全性发起了正式调查。" }]
+          }
+        ]
+      },
+      {
+        root_id: "ielts_acerb",
+        root: "-acerb- / -acrid- / -acute-",
+        meaning: "尖锐，酸涩，剧烈",
+        category: "程度变化与状态",
+        origin: "拉丁语 acerbus (bitter, sharp)",
+        tip: "雅思大作文“恶化类”顶级替换词，exacerbate 直接替换 make worse。",
+        words: [
+          {
+            word: "exacerbate", phonetic: "/ɪɡˈzæsəbeɪt/", pos: "v.", ielts_tag: "写作替换",
+            morphemes: [
+              { part: "ex-", type: "prefix", meaning: "使……，彻底" },
+              { part: "acerb", type: "root", meaning: "尖锐，苦涩" },
+              { part: "-ate", type: "suffix", meaning: "动词后缀" }
+            ],
+            logic: "使伤口或矛盾变得更加尖锐刺痛 -> 使恶化，加剧",
+            definitions: ["v. 使恶化，使加剧，激怒"],
+            examples: [{ en: "Rapid urbanization has exacerbated traffic congestion in major cities.", zh: "快速城市化加剧了大城市的交通拥堵。" }]
+          },
+          {
+            word: "acute", phonetic: "/əˈkjuːt/", pos: "adj.", ielts_tag: "阅读高频",
+            morphemes: [
+              { part: "acu-", type: "root", meaning: "针，尖锐" },
+              { part: "-te", type: "suffix", meaning: "形容词后缀" }
+            ],
+            logic: "像针尖一样敏锐或剧烈 -> 敏锐的；严重的，急性的",
+            definitions: ["adj. 严重的，剧烈的；敏锐的；急性的"],
+            examples: [{ en: "There is an acute shortage of affordable housing in London.", zh: "伦敦存在严重的经济适用房短缺问题。" }]
+          }
+        ]
+      },
+      {
+        root_id: "ielts_deterior",
+        root: "-deterior- / -melior-",
+        meaning: "更坏 vs 更好",
+        category: "程度变化与状态",
+        origin: "拉丁语 deterior (worse) / melior (better)",
+        tip: "一对完美的雅思反义词根：deteriorate（恶化）与 ameliorate（改善）。",
+        words: [
+          {
+            word: "deteriorate", phonetic: "/dɪˈtɪəriəreɪt/", pos: "v.", ielts_tag: "写作替换",
+            morphemes: [
+              { part: "deterior", type: "root", meaning: "更坏的" },
+              { part: "-ate", type: "suffix", meaning: "动词后缀，变得" }
+            ],
+            logic: "情况变得越来越坏 -> 恶化，退化，变质",
+            definitions: ["v. 恶化，变坏，退化"],
+            examples: [{ en: "Air quality continues to deteriorate due to industrial emissions.", zh: "由于工业排放，空气质量持续恶化。" }]
+          },
+          {
+            word: "ameliorate", phonetic: "/əˈmiːliəreɪt/", pos: "v.", ielts_tag: "写作替换",
+            morphemes: [
+              { part: "a-", type: "prefix", meaning: "朝向，使" },
+              { part: "melior", type: "root", meaning: "更好的" },
+              { part: "-ate", type: "suffix", meaning: "动词后缀" }
+            ],
+            logic: "使糟糕的状况朝更好的方向转变 -> 改善，改良（替换 improve）",
+            definitions: ["v. 改善，改良，减轻"],
+            examples: [{ en: "Foreign aid was provided to ameliorate living conditions in the region.", zh: "提供外援以改善该地区的生活条件。" }]
+          }
+        ]
+      },
+      {
+        root_id: "ielts_prolifer",
+        root: "-prolifer- / -fer-",
+        meaning: "带来，繁殖，产生",
+        category: "经济贸易与资源",
+        origin: "拉丁语 proles (offspring) + ferre (to bear)",
+        tip: "proliferate 是雅思阅读描述“数量激增、迅速扩散”的招牌动词。",
+        words: [
+          {
+            word: "proliferate", phonetic: "/prəˈlɪfəreɪt/", pos: "v.", ielts_tag: "阅读高频",
+            morphemes: [
+              { part: "proli-", type: "root", meaning: "后代，子孙" },
+              { part: "fer", type: "root", meaning: "产生，带来" },
+              { part: "-ate", type: "suffix", meaning: "动词后缀" }
+            ],
+            logic: "像生物繁衍后代一样成倍增加 -> 激增，迅速扩散",
+            definitions: ["v. 激增，迅速繁殖，扩散"],
+            examples: [{ en: "Online learning platforms have proliferated over the past decade.", zh: "过去十年间，在线学习平台数量激增。" }]
+          },
+          {
+            word: "lucrative", phonetic: "/ˈluːkrətɪv/", pos: "adj.", ielts_tag: "阅读高频",
+            morphemes: [
+              { part: "lucr-", type: "root", meaning: "利润，财富" },
+              { part: "-ative", type: "suffix", meaning: "形容词后缀，有……性质的" }
+            ],
+            logic: "能带来丰厚利润的 -> 获利丰厚的，赚钱的",
+            definitions: ["adj. 获利丰厚的，赚钱的"],
+            examples: [{ en: "Tourism has become a lucrative industry for many coastal towns.", zh: "旅游业已成为许多沿海城镇利润丰厚的产业。" }]
+          }
+        ]
+      },
+      {
+        root_id: "ielts_ubiquit",
+        root: "-ubiquit- / -omni-",
+        meaning: "到处，全，无所不在",
+        category: "社会变迁与治理",
+        origin: "拉丁语 ubique (everywhere)",
+        tip: "描述智能手机、互联网或广告“无处不在”时，ubiquitous 是考官最爱。",
+        words: [
+          {
+            word: "ubiquitous", phonetic: "/juːˈbɪkwɪtəs/", pos: "adj.", ielts_tag: "写作替换",
+            morphemes: [
+              { part: "ubiquit-", type: "root", meaning: "到处，无处不在" },
+              { part: "-ous", type: "suffix", meaning: "形容词后缀" }
+            ],
+            logic: "在任何地方都能见到的 -> 无所不在的，普遍存在的",
+            definitions: ["adj. 无所不在的，十分普遍的"],
+            examples: [{ en: "Smartphones have become ubiquitous in modern daily life.", zh: "智能手机在现代日常生活中已变得无所不在。" }]
+          },
+          {
+            word: "omnipresent", phonetic: "/ˌɒmnɪˈpreznt/", pos: "adj.", ielts_tag: "学术词汇",
+            morphemes: [
+              { part: "omni-", type: "prefix", meaning: "全部，处处" },
+              { part: "present", type: "root", meaning: "存在的，在场的" }
+            ],
+            logic: "在所有地方都同时在场 -> 无处不在的，无所不在的",
+            definitions: ["adj. 无处不在的，普遍存在的"],
+            examples: [{ en: "Digital advertising is now omnipresent across social media platforms.", zh: "数字广告如今在各大社交媒体平台上无处不在。" }]
+          }
+        ]
+      },
+      {
+        root_id: "ielts_ephemer",
+        root: "-ephemer- / -perenni- / -chron-",
+        meaning: "时间，日，年",
+        category: "生态自然与科学",
+        origin: "希腊语 hemera (day) / 拉丁语 annus (year)",
+        tip: "ephemeral（转瞬即逝的）与 perennial（长期的/多年生的）常在雅思阅读中形成对比。",
+        words: [
+          {
+            word: "ephemeral", phonetic: "/ɪˈfemərəl/", pos: "adj.", ielts_tag: "阅读高频",
+            morphemes: [
+              { part: "ep-", type: "prefix", meaning: "在……上" },
+              { part: "hemer", type: "root", meaning: "一天，日" },
+              { part: "-al", type: "suffix", meaning: "形容词后缀" }
+            ],
+            logic: "寿命只有一天的（如蜉蝣） -> 短暂的，转瞬即逝的",
+            definitions: ["adj. 短暂的，转瞬即逝的，朝生暮死的"],
+            examples: [{ en: "Fame on social media is often ephemeral.", zh: "社交媒体上的名气往往转瞬即逝。" }]
+          },
+          {
+            word: "perennial", phonetic: "/pəˈreniəl/", pos: "adj.", ielts_tag: "阅读高频",
+            morphemes: [
+              { part: "per-", type: "prefix", meaning: "贯穿" },
+              { part: "enni", type: "root", meaning: "年 (annus 音变)" },
+              { part: "-al", type: "suffix", meaning: "形容词后缀" }
+            ],
+            logic: "贯穿一年又一年的 -> 长期存在的；多年生的",
+            definitions: ["adj. 长期存在的，反复出现的；多年生的"],
+            examples: [{ en: "Traffic congestion is a perennial problem in metropolitan areas.", zh: "交通拥堵是大都市区长期存在的问题。" }]
+          }
+        ]
+      },
+      {
+        root_id: "ielts_scrut",
+        root: "-scrut- / -spect-",
+        meaning: "仔细检查，审视，看",
+        category: "心理认知与行为",
+        origin: "拉丁语 scrutari (to search carefully)",
+        tip: "scrutinize 表示“像翻垃圾堆找东西一样仔细审视”，比 examine 程度更深。",
+        words: [
+          {
+            word: "scrutinize", phonetic: "/ˈskruːtənaɪz/", pos: "v.", ielts_tag: "阅读高频",
+            morphemes: [
+              { part: "scrut-", type: "root", meaning: "仔细搜寻，审视" },
+              { part: "-ize", type: "suffix", meaning: "动词后缀" }
+            ],
+            logic: "极其细致地逐一检查 -> 仔细审查，详尽核查",
+            definitions: ["v. 仔细检查，认真审视"],
+            examples: [{ en: "Scientists scrutinized the experimental data before publishing the paper.", zh: "科学家在发表论文前仔细审查了实验数据。" }]
+          },
+          {
+            word: "retrospect", phonetic: "/ˈretrəspekt/", pos: "n.", ielts_tag: "写作替换",
+            morphemes: [
+              { part: "retro-", type: "prefix", meaning: "向后，回溯" },
+              { part: "spect", type: "root", meaning: "看" }
+            ],
+            logic: "回头看过去发生的事 -> 回顾，回想（in retrospect 回想起来）",
+            definitions: ["n. 回顾，回想"],
+            examples: [{ en: "In retrospect, investing in public infrastructure was the right decision.", zh: "回想起来，投资公共基础设施是正确的决定。" }]
+          },
+          {
+            word: "conspicuous", phonetic: "/kənˈspɪkjuəs/", pos: "adj.", ielts_tag: "阅读高频",
+            morphemes: [
+              { part: "con-", type: "prefix", meaning: "全部，共同" },
+              { part: "spic", type: "root", meaning: "看" },
+              { part: "-uous", type: "suffix", meaning: "形容词后缀" }
+            ],
+            logic: "所有人一眼就能看到的 -> 显眼的，引人注目的",
+            definitions: ["adj. 显眼的，引人注目的，明显的"],
+            examples: [{ en: "Conspicuous consumption often drives unnecessary environmental waste.", zh: "炫耀性消费往往会导致不必要的环境浪费。" }]
+          }
+        ]
+      },
+      {
+        root_id: "ielts_cede",
+        root: "-cede- / -ceed- / -cess-",
+        meaning: "走，让步，前进",
+        category: "学术论证与逻辑",
+        origin: "拉丁语 cedere (to go, yield)",
+        tip: "雅思让步段核心词 concede（承认，让步）就源自这个词根。",
+        words: [
+          {
+            word: "concede", phonetic: "/kənˈsiːd/", pos: "v.", ielts_tag: "写作替换",
+            morphemes: [
+              { part: "con-", type: "prefix", meaning: "共同，完全" },
+              { part: "cede", type: "root", meaning: "走，退让" }
+            ],
+            logic: "在辩论中退让一步承认对方有理 -> 承认，让步",
+            definitions: ["v. （不情愿地）承认；让步，退让"],
+            examples: [{ en: "While I concede that technology creates convenience, it also reduces face-to-face interaction.", zh: "虽然我承认科技带来了便利，但它也减少了面对面的交流。" }]
+          },
+          {
+            word: "precede", phonetic: "/prɪˈsiːd/", pos: "v.", ielts_tag: "阅读高频",
+            morphemes: [
+              { part: "pre-", type: "prefix", meaning: "在……之前" },
+              { part: "cede", type: "root", meaning: "走" }
+            ],
+            logic: "走在前面 -> 先于，在……之前发生",
+            definitions: ["v. 先于，在……之前发生，领先"],
+            examples: [{ en: "Economic reforms often precede major social transformations.", zh: "经济改革往往先于重大的社会转型发生。" }]
+          },
+          {
+            word: "incessant", phonetic: "/ɪnˈsesnt/", pos: "adj.", ielts_tag: "学术词汇",
+            morphemes: [
+              { part: "in-", type: "prefix", meaning: "不，无" },
+              { part: "cess", type: "root", meaning: "走，停止" },
+              { part: "-ant", type: "suffix", meaning: "形容词后缀" }
+            ],
+            logic: "一直走下去毫不停止 -> 持续不断的，没完没了的",
+            definitions: ["adj. 持续不断的，连绵不绝的"],
+            examples: [{ en: "Incessant noise from construction sites can severely disrupt sleep.", zh: "建筑工地持续不断的噪音会严重干扰睡眠。" }]
+          }
+        ]
+      },
+      {
+        root_id: "ielts_her",
+        root: "-her- / -hes-",
+        meaning: "黏附，连贯",
+        category: "学术论证与逻辑",
+        origin: "拉丁语 haerere (to stick)",
+        tip: "雅思写作评分标准中的“连贯与衔接”Coherence and Cohesion 正是由此词根构成！",
+        words: [
+          {
+            word: "coherent", phonetic: "/kəʊˈhɪərənt/", pos: "adj.", ielts_tag: "写作替换",
+            morphemes: [
+              { part: "co-", type: "prefix", meaning: "共同，一起" },
+              { part: "her", type: "root", meaning: "黏附" },
+              { part: "-ent", type: "suffix", meaning: "形容词后缀" }
+            ],
+            logic: "前后观点紧密黏合在一起 -> 连贯的，条理清晰的",
+            definitions: ["adj. 连贯的，条理清晰的，一致的"],
+            examples: [{ en: "A high-scoring IELTS essay requires a clear and coherent argument.", zh: "一篇高分雅思作文需要清晰且连贯的论证。" }]
+          },
+          {
+            word: "adhere", phonetic: "/ədˈhɪə(r)/", pos: "v.", ielts_tag: "阅读高频",
+            morphemes: [
+              { part: "ad-", type: "prefix", meaning: "朝向，附着" },
+              { part: "here", type: "root", meaning: "黏附" }
+            ],
+            logic: "紧紧贴附在规则或信念上 -> 遵守，坚持，黏附（adhere to）",
+            definitions: ["v. 黏附；遵守，坚持（原则/规定）"],
+            examples: [{ en: "All laboratories must strictly adhere to international safety protocols.", zh: "所有实验室都必须严格遵守国际安全规程。" }]
+          },
+          {
+            word: "inherent", phonetic: "/ɪnˈhɪərənt/", pos: "adj.", ielts_tag: "写作替换",
+            morphemes: [
+              { part: "in-", type: "prefix", meaning: "在内部" },
+              { part: "her", type: "root", meaning: "黏附" },
+              { part: "-ent", type: "suffix", meaning: "形容词后缀" }
+            ],
+            logic: "天生黏附在事物内部不可分割的 -> 固有的，内在的",
+            definitions: ["adj. 固有的，内在的，与生俱来的"],
+            examples: [{ en: "Every financial investment carries a certain degree of inherent risk.", zh: "每一项金融投资都伴随着一定程度的固有风险。" }]
+          }
+        ]
+      }
+    ];
+
+    /**
+     * 雅思形近/同根易混词辨析题库
+     */
+    const CONFUSABLE_DISCRIMINATION_BANK = [
+      {
+        sentenceEn: "Governments must take immediate measures to _______ the negative impacts of urban sprawl.",
+        sentenceZh: "政府必须立即采取措施，减轻城市无序扩张带来的负面影响。",
+        answer: "mitigate",
+        options: ["mitigate", "litigate", "instigate", "exacerbate"],
+        explanation: "mitigate 意为“缓和，减轻”；litigate 意为“打官司”；instigate 意为“发起/煽动”；exacerbate 则是反义词“使恶化”。"
+      },
+      {
+        sentenceEn: "Rather than _______ every minor commercial dispute, companies are turning to mediation.",
+        sentenceZh: "企业不再对每一起小型商业纠纷都对簿公堂，而是转向调解。",
+        answer: "litigating",
+        options: ["litigating", "mitigating", "ameliorating", "proliferating"],
+        explanation: "litigate（lit- 诉讼 + -ig- 驱动）意为“起诉，打官司”，与后文的 mediation（调解）形成精准对比。"
+      },
+      {
+        sentenceEn: "While I _______ that remote work offers flexibility, it can undermine team cohesion.",
+        sentenceZh: "虽然我承认远程办公提供了灵活性，但它可能会削弱团队凝聚力。",
+        answer: "concede",
+        options: ["concede", "precede", "exceed", "recede"],
+        explanation: "concede（con- + cede 让步）意为“（辩论中）承认，让步”，是雅思大作文让步段核心词。"
+      },
+      {
+        sentenceEn: "Social media trends are often _______, fading away almost as quickly as they appear.",
+        sentenceZh: "社交媒体潮流往往转瞬即逝，几乎出现得有多快，消失得就有多快。",
+        answer: "ephemeral",
+        options: ["ephemeral", "perennial", "ubiquitous", "inherent"],
+        explanation: "ephemeral（ep- + hemer 一日）意为“短暂的，朝生暮死的”；perennial 意为“长期存在的”。"
+      },
+      {
+        sentenceEn: "All researchers must strictly _______ to ethical guidelines when conducting human trials.",
+        sentenceZh: "所有研究人员在进行人体试验时都必须严格遵守伦理准则。",
+        answer: "adhere",
+        options: ["adhere", "cohere", "inherit", "sustain"],
+        explanation: "adhere to（ad- 附着 + here 黏附）为固定搭配，意为“遵守，坚持（规定/原则）”。"
+      },
+      {
+        sentenceEn: "The unchecked burning of fossil fuels has _______ global warming over the past century.",
+        sentenceZh: "过去一个世纪里，无节制地燃烧化石燃料加剧了全球变暖。",
+        answer: "exacerbated",
+        options: ["exacerbated", "ameliorated", "retained", "attained"],
+        explanation: "exacerbate（ex- + acerb 尖锐）意为“使恶化，加剧”；ameliorate 则是其反义词“改善”。"
+      }
+    ];
+
+    let lexiconData = JSON.parse(JSON.stringify(BASE_LEXICON_DATA));
+
+    /**
+     * ============================================================================
+     * 3. 应用状态管理与每日打卡统计辅助函数
+     * ============================================================================
+     */
+    const state = {
+      selectedCategory: "全部词根",
+      searchQuery: "",
+      visibleRootLimit: 40,
+      selectedRootId: lexiconData[0]?.root_id || "",
+      selectedWordName: lexiconData[0]?.words?.[0]?.word || "",
+      masteredWords: new Set(),
+      starredWords: new Set(),
+      notes: {},
+      dailyGoal: 20,
+      dailyHistory: {},
+      activeView: "study", // 'study' | 'daily' | 'quiz'
+      quizSubMode: "deduction",
+      dailySession: {
+        queue: [],
+        currentIndex: 0
+      },
+      quiz: {
+        currentQuestion: null,
+        currentDiscIndex: 0,
+        score: 0,
+        total: 0,
+        answered: false,
+        discAnswered: false
+      }
+    };
+
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getTodayStudiedCount() {
+      const key = getTodayDateKey();
+      return state.dailyHistory[key]?.count || 0;
+    }
+
+    function calculateStreakDays() {
+      let streak = 0;
+      const d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const rec = state.dailyHistory[key];
+        if (rec && rec.count > 0) {
+          streak++;
+        } else if (i > 0) {
+          break;
+        }
+        d.setDate(d.getDate() - 1);
+      }
+      return Math.max(streak, getTodayStudiedCount() > 0 ? 1 : 0);
+    }
+
+    function recordWordStudyActivity(wordStr) {
+      const key = getTodayDateKey();
+      if (!state.dailyHistory[key]) {
+        state.dailyHistory[key] = { count: 0, words: [] };
+      }
+      if (!state.dailyHistory[key].words.includes(wordStr)) {
+        state.dailyHistory[key].words.push(wordStr);
+        state.dailyHistory[key].count = state.dailyHistory[key].words.length;
+        if (state.dailyHistory[key].count === state.dailyGoal) {
+          showToast(`🎉 恭喜！今日 ${state.dailyGoal} 词背诵目标已达成！`);
+        }
+      }
+    }
+
+    async function saveProgressState() {
+      try {
+        await RootCraftDB.setMeta("masteredWords", Array.from(state.masteredWords));
+        await RootCraftDB.setMeta("starredWords", Array.from(state.starredWords));
+        await RootCraftDB.setMeta("notes", state.notes);
+        await RootCraftDB.setMeta("dailyGoal", state.dailyGoal);
+        await RootCraftDB.setMeta("dailyHistory", state.dailyHistory);
+        await RootCraftDB.setMeta("quizStats", { score: state.quiz.score, total: state.quiz.total });
+      } catch (e) {
+        console.warn("IndexedDB saveMeta failed:", e);
+      }
+      updateProgressCounters();
+    }
+
+    /**
+     * ============================================================================
+     * 4. DOM 元素引用与通用工具函数
+     * ============================================================================
+     */
+    const els = {
+      categoryTabs: document.getElementById("categoryTabs"),
+      rootListContainer: document.getElementById("rootListContainer"),
+      rootCountBadge: document.getElementById("rootCountBadge"),
+      lexiconStatsBadge: document.getElementById("lexiconStatsBadge"),
+      searchInput: document.getElementById("searchInput"),
+      clearSearchBtn: document.getElementById("clearSearchBtn"),
+      instantSearchDropdown: document.getElementById("instantSearchDropdown"),
+      openDailyStatsModalBtn: document.getElementById("openDailyStatsModalBtn"),
+      streakDaysCount: document.getElementById("streakDaysCount"),
+      todayProgressCount: document.getElementById("todayProgressCount"),
+      todayGoalTarget: document.getElementById("todayGoalTarget"),
+      startDailySessionBtn: document.getElementById("startDailySessionBtn"),
+      dailySessionBtnText: document.getElementById("dailySessionBtnText"),
+      leftSidebar: document.getElementById("leftSidebar"),
+      sidebarOverlay: document.getElementById("sidebarOverlay"),
+      mobileMenuBtn: document.getElementById("mobileMenuBtn"),
+      studyWorkspace: document.getElementById("studyWorkspace"),
+      // 今日背词流工作区
+      dailySessionWorkspace: document.getElementById("dailySessionWorkspace"),
+      exitDailySessionBtn: document.getElementById("exitDailySessionBtn"),
+      sessionDoneNum: document.getElementById("sessionDoneNum"),
+      sessionGoalNum: document.getElementById("sessionGoalNum"),
+      dailySessionProgressBar: document.getElementById("dailySessionProgressBar"),
+      sessionCardRootTag: document.getElementById("sessionCardRootTag"),
+      sessionStarBtn: document.getElementById("sessionStarBtn"),
+      sessionWordTitle: document.getElementById("sessionWordTitle"),
+      sessionWordPhonetic: document.getElementById("sessionWordPhonetic"),
+      sessionSpeakBtn: document.getElementById("sessionSpeakBtn"),
+      sessionContextHint: document.getElementById("sessionContextHint"),
+      sessionRevealArea: document.getElementById("sessionRevealArea"),
+      sessionDefinitions: document.getElementById("sessionDefinitions"),
+      sessionMorphemeLine: document.getElementById("sessionMorphemeLine"),
+      sessionLogicText: document.getElementById("sessionLogicText"),
+      sessionExampleFull: document.getElementById("sessionExampleFull"),
+      sessionPreRevealBtns: document.getElementById("sessionPreRevealBtns"),
+      sessionShowHintBtn: document.getElementById("sessionShowHintBtn"),
+      sessionRevealBtn: document.getElementById("sessionRevealBtn"),
+      sessionPostRevealBtns: document.getElementById("sessionPostRevealBtns"),
+      rateHardBtn: document.getElementById("rateHardBtn"),
+      rateVagueBtn: document.getElementById("rateVagueBtn"),
+      rateEasyBtn: document.getElementById("rateEasyBtn"),
+      // 词根精学工作区
+      activeRootCategory: document.getElementById("activeRootCategory"),
+      activeRootOrigin: document.getElementById("activeRootOrigin"),
+      activeRootTitle: document.getElementById("activeRootTitle"),
+      activeRootMeaning: document.getElementById("activeRootMeaning"),
+      activeRootTip: document.getElementById("activeRootTip"),
+      activeRootWordCount: document.getElementById("activeRootWordCount"),
+      derivedWordsGrid: document.getElementById("derivedWordsGrid"),
+      wordDetailCard: document.getElementById("wordDetailCard"),
+      prevWordBtn: document.getElementById("prevWordBtn"),
+      nextWordBtn: document.getElementById("nextWordBtn"),
+      wordPositionIndicator: document.getElementById("wordPositionIndicator"),
+      detailWord: document.getElementById("detailWord"),
+      detailPhonetic: document.getElementById("detailPhonetic"),
+      detailIeltsTag: document.getElementById("detailIeltsTag"),
+      speakWordBtn: document.getElementById("speakWordBtn"),
+      detailDefinitions: document.getElementById("detailDefinitions"),
+      toggleStarWordBtn: document.getElementById("toggleStarWordBtn"),
+      detailStarIcon: document.getElementById("detailStarIcon"),
+      toggleMasteredBtn: document.getElementById("toggleMasteredBtn"),
+      morphemeFormulaContainer: document.getElementById("morphemeFormulaContainer"),
+      detailLogic: document.getElementById("detailLogic"),
+      examplesContainer: document.getElementById("examplesContainer"),
+      wordNoteInput: document.getElementById("wordNoteInput"),
+      noteSavedIndicator: document.getElementById("noteSavedIndicator"),
+      // 移动端底部导航
+      navRootsTab: document.getElementById("navRootsTab"),
+      navStudyTab: document.getElementById("navStudyTab"),
+      navDailyTab: document.getElementById("navDailyTab"),
+      navQuizTab: document.getElementById("navQuizTab"),
+      navManageTab: document.getElementById("navManageTab"),
+      // 打卡统计模态框
+      dailyStatsModal: document.getElementById("dailyStatsModal"),
+      closeDailyStatsModalBtn: document.getElementById("closeDailyStatsModalBtn"),
+      modalTodayDone: document.getElementById("modalTodayDone"),
+      modalTodayTarget: document.getElementById("modalTodayTarget"),
+      modalStreakDays: document.getElementById("modalStreakDays"),
+      modalTotalMastered: document.getElementById("modalTotalMastered"),
+      modalTotalLexicon: document.getElementById("modalTotalLexicon"),
+      modalStarredCount: document.getElementById("modalStarredCount"),
+      goalPresetBtns: document.getElementById("goalPresetBtns"),
+      studyHeatmapGrid: document.getElementById("studyHeatmapGrid"),
+      starredWordsList: document.getElementById("starredWordsList"),
+      reviewStarredBtn: document.getElementById("reviewStarredBtn"),
+      // 练习区
+      quizWorkspace: document.getElementById("quizWorkspace"),
+      toggleQuizBtn: document.getElementById("toggleQuizBtn"),
+      toggleQuizText: document.getElementById("toggleQuizText"),
+      backToStudyBtn: document.getElementById("backToStudyBtn"),
+      tabDeductionBtn: document.getElementById("tabDeductionBtn"),
+      tabDiscriminationBtn: document.getElementById("tabDiscriminationBtn"),
+      deductionQuizPanel: document.getElementById("deductionQuizPanel"),
+      discriminationQuizPanel: document.getElementById("discriminationQuizPanel"),
+      quizScore: document.getElementById("quizScore"),
+      quizTotal: document.getElementById("quizTotal"),
+      quizRootHint: document.getElementById("quizRootHint"),
+      quizRootMeaningHint: document.getElementById("quizRootMeaningHint"),
+      quizTargetWord: document.getElementById("quizTargetWord"),
+      quizTargetPhonetic: document.getElementById("quizTargetPhonetic"),
+      quizOptionsContainer: document.getElementById("quizOptionsContainer"),
+      quizFeedbackBox: document.getElementById("quizFeedbackBox"),
+      quizFeedbackTitle: document.getElementById("quizFeedbackTitle"),
+      quizFeedbackDetail: document.getElementById("quizFeedbackDetail"),
+      nextQuizBtn: document.getElementById("nextQuizBtn"),
+      discProgressText: document.getElementById("discProgressText"),
+      discSentenceEn: document.getElementById("discSentenceEn"),
+      discSentenceZh: document.getElementById("discSentenceZh"),
+      discOptionsContainer: document.getElementById("discOptionsContainer"),
+      discFeedbackBox: document.getElementById("discFeedbackBox"),
+      discFeedbackTitle: document.getElementById("discFeedbackTitle"),
+      discFeedbackDetail: document.getElementById("discFeedbackDetail"),
+      nextDiscBtn: document.getElementById("nextDiscBtn"),
+      // 导入导出模态框
+      openImportModalBtn: document.getElementById("openImportModalBtn"),
+      importModal: document.getElementById("importModal"),
+      closeImportModalBtn: document.getElementById("closeImportModalBtn"),
+      importDropZone: document.getElementById("importDropZone"),
+      lexiconFileInput: document.getElementById("lexiconFileInput"),
+      importStatusBox: document.getElementById("importStatusBox"),
+      openJsonModalBtn: document.getElementById("openJsonModalBtn"),
+      jsonModal: document.getElementById("jsonModal"),
+      closeJsonModalBtn: document.getElementById("closeJsonModalBtn"),
+      jsonPreviewCode: document.getElementById("jsonPreviewCode"),
+      pythonScriptCode: document.getElementById("pythonScriptCode"),
+      copyJsonBtn: document.getElementById("copyJsonBtn"),
+      downloadJsonBtn: document.getElementById("downloadJsonBtn"),
+      copyPythonBtn: document.getElementById("copyPythonBtn"),
+      downloadPythonBtn: document.getElementById("downloadPythonBtn"),
+      resetProgressBtn: document.getElementById("resetProgressBtn"),
+      toastBanner: document.getElementById("toastBanner")
+    };
+
+    let toastTimer = null;
+    function showToast(message) {
+      els.toastBanner.textContent = message;
+      els.toastBanner.classList.remove("translate-y-16", "opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toastBanner.classList.add("translate-y-16", "opacity-0");
+      }, 2400);
+    }
+
+    function speakEnglish(text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("当前浏览器不支持语音合成");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function copyTextSafely(text, successMsg) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (err) {
+        showToast("复制失败，请手动选中复制");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function downloadFileSafely(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function getAllWords() {
+      const list = [];
+      for (const rootItem of lexiconData) {
+        for (const w of rootItem.words || []) {
+          list.push({
+            ...w,
+            root_id: rootItem.root_id,
+            root: rootItem.root,
+            rootMeaning: rootItem.meaning
+          });
+        }
+      }
+      return list;
+    }
+
+    function getCategories() {
+      const cats = new Set(["全部词根"]);
+      lexiconData.forEach(item => {
+        if (item.category) cats.add(item.category);
+      });
+      return Array.from(cats);
+    }
+
+    function getFilteredRoots() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return lexiconData.filter(item => {
+        const matchCat = state.selectedCategory === "全部词根" || item.category === state.selectedCategory;
+        if (!matchCat) return false;
+        if (!q) return true;
+        const inRoot =
+          item.root.toLowerCase().includes(q) ||
+          item.meaning.toLowerCase().includes(q) ||
+          (item.origin && item.origin.toLowerCase().includes(q));
+        const inWords = (item.words || []).some(
+          w =>
+            w.word.toLowerCase().includes(q) ||
+            (w.ielts_tag && w.ielts_tag.toLowerCase().includes(q)) ||
+            (w.definitions || []).some(d => d.toLowerCase().includes(q))
+        );
+        return inRoot || inWords;
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 5. 核心视图渲染逻辑
+     * ============================================================================
+     */
+    function updateProgressCounters() {
+      const totalWords = lexiconData.reduce((acc, r) => acc + (r.words ? r.words.length : 0), 0);
+      const todayDone = getTodayStudiedCount();
+      els.todayProgressCount.textContent = todayDone;
+      els.todayGoalTarget.textContent = state.dailyGoal;
+      els.streakDaysCount.textContent = calculateStreakDays();
+      els.lexiconStatsBadge.textContent = `IndexedDB · ${lexiconData.length} 词根 / ${totalWords} 词`;
+      els.quizScore.textContent = state.quiz.score;
+      els.quizTotal.textContent = state.quiz.total;
+    }
+
+    function updateMobileBottomNavState() {
+      const activeCls = "flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-semibold active:bg-slate-50 cursor-pointer";
+      const normalCls = "flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-indigo-600 font-medium active:bg-slate-50 cursor-pointer";
+      els.navStudyTab.className = state.activeView === "study" ? activeCls : normalCls;
+      els.navDailyTab.className = state.activeView === "daily" ? "flex flex-col items-center justify-center gap-0.5 text-emerald-600 font-semibold active:bg-slate-50 cursor-pointer" : normalCls;
+      els.navQuizTab.className = state.activeView === "quiz" ? activeCls : normalCls;
+    }
+
+    function renderCategoryTabs() {
+      const categories = getCategories();
+      if (!categories.includes(state.selectedCategory)) {
+        state.selectedCategory = "全部词根";
+      }
+      els.categoryTabs.innerHTML = categories
+        .map(cat => {
+          const isActive = state.selectedCategory === cat;
+          const activeClass = isActive
+            ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
+            : "bg-slate-50 text-slate-600 border-slate-200/80 hover:bg-slate-100";
+          return `<button data-cat="${cat}" class="px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${activeClass}">${cat}</button>`;
+        })
+        .join("");
+
+      els.categoryTabs.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedCategory = btn.dataset.cat;
+          state.visibleRootLimit = 40;
+          const filtered = getFilteredRoots();
+          if (filtered.length > 0 && !filtered.some(r => r.root_id === state.selectedRootId)) {
+            state.selectedRootId = filtered[0].root_id;
+            state.selectedWordName = filtered[0].words?.[0]?.word || "";
+          }
+          renderCategoryTabs();
+          renderRootList();
+          renderStudyWorkspace();
+        });
+      });
+    }
+
+    function renderRootList() {
+      const filtered = getFilteredRoots();
+      els.rootCountBadge.textContent = `${filtered.length} 组`;
+
+      if (filtered.length === 0) {
+        els.rootListContainer.innerHTML = `
+          <div class="p-6 text-center text-slate-400 text-xs space-y-2">
+            <p>未找到匹配的雅思词根或词汇</p>
+            <button id="emptyResetSearchBtn" class="text-indigo-600 font-medium hover:underline cursor-pointer">清空搜索条件</button>
+          </div>
+        `;
+        const btn = document.getElementById("emptyResetSearchBtn");
+        if (btn) {
+          btn.addEventListener("click", () => {
+            state.searchQuery = "";
+            state.selectedCategory = "全部词根";
+            els.searchInput.value = "";
+            els.clearSearchBtn.classList.add("hidden");
+            renderAll();
+          });
+        }
+        return;
+      }
+
+      const sliceList = filtered.slice(0, state.visibleRootLimit);
+      let html = sliceList
+        .map(item => {
+          const isSelected = item.root_id === state.selectedRootId;
+          const words = item.words || [];
+          const masteredCount = words.filter(w => state.masteredWords.has(w.word)).length;
+          const cardClass = isSelected
+            ? "bg-indigo-50/90 border-indigo-300 ring-1 ring-indigo-200"
+            : "bg-white border-transparent hover:bg-slate-50 hover:border-slate-200/70";
+          const previewWords = words
+            .slice(0, 3)
+            .map(w => w.word)
+            .join(", ");
+
+          return `
+            <button data-root-id="${item.root_id}" class="w-full text-left p-3 rounded-xl border transition cursor-pointer group ${cardClass}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono-code font-bold text-sm ${isSelected ? "text-indigo-700" : "text-slate-800 group-hover:text-indigo-600"}">${item.root}</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full ${masteredCount === words.length && words.length > 0 ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}">
+                  ${masteredCount}/${words.length} 词
+                </span>
+              </div>
+              <div class="text-xs font-medium text-amber-700 mt-1">${item.meaning}</div>
+              <div class="text-[11px] text-slate-400 truncate mt-1">${previewWords}</div>
+            </button>
+          `;
+        })
+        .join("");
+
+      if (filtered.length > state.visibleRootLimit) {
+        const remaining = filtered.length - state.visibleRootLimit;
+        html += `
+          <button id="loadMoreRootsBtn" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-indigo-50 text-xs font-medium text-slate-600 hover:text-indigo-600 transition cursor-pointer">
+            继续加载更多词根（剩余 ${remaining} 组）...
+          </button>
+        `;
+      }
+
+      els.rootListContainer.innerHTML = html;
+
+      els.rootListContainer.querySelectorAll("button[data-root-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedRootId = btn.dataset.rootId;
+          const targetRoot = lexiconData.find(r => r.root_id === state.selectedRootId);
+          if (targetRoot && targetRoot.words && targetRoot.words.length > 0) {
+            state.selectedWordName = targetRoot.words[0].word;
+          }
+          if (state.activeView !== "study") {
+            switchWorkspaceView("study");
+          }
+          renderRootList();
+          renderStudyWorkspace();
+          closeMobileSidebar();
+        });
+      });
+
+      const loadMoreBtn = document.getElementById("loadMoreRootsBtn");
+      if (loadMoreBtn) {
+        loadMoreBtn.addEventListener("click", () => {
+          state.visibleRootLimit += 60;
+          renderRootList();
+        });
+      }
+    }
+
+    function stepWordInCurrentRoot(offset) {
+      const currentRoot = lexiconData.find(r => r.root_id === state.selectedRootId) || lexiconData[0];
+      const words = currentRoot?.words || [];
+      if (words.length <= 1) return;
+      const idx = words.findIndex(w => w.word === state.selectedWordName);
+      const nextIdx = (idx + offset + words.length) % words.length;
+      state.selectedWordName = words[nextIdx].word;
+      renderStudyWorkspace();
+    }
+
+    function renderStudyWorkspace() {
+      const currentRoot = lexiconData.find(r => r.root_id === state.selectedRootId) || lexiconData[0];
+      if (!currentRoot) return;
+      state.selectedRootId = currentRoot.root_id;
+
+      els.activeRootCategory.textContent = currentRoot.category || "雅思词汇";
+      els.activeRootOrigin.textContent = `词源：${currentRoot.origin || "古典拉丁/希腊词根"}`;
+      els.activeRootTitle.textContent = currentRoot.root;
+      els.activeRootMeaning.textContent = currentRoot.meaning;
+      els.activeRootTip.textContent = currentRoot.tip || "通过核心词根串联同源雅思学术词族。";
+      const words = currentRoot.words || [];
+      els.activeRootWordCount.textContent = `${words.length} 个`;
+
+      let currentWordIndex = words.findIndex(w => w.word === state.selectedWordName);
+      if (currentWordIndex === -1) currentWordIndex = 0;
+      const currentWord = words[currentWordIndex];
+      if (!currentWord) return;
+      state.selectedWordName = currentWord.word;
+
+      els.wordPositionIndicator.textContent = `${currentWordIndex + 1} / ${words.length}`;
+
+      els.derivedWordsGrid.innerHTML = words
+        .map(w => {
+          const isWordSelected = w.word === currentWord.word;
+          const isMastered = state.masteredWords.has(w.word);
+          const btnClass = isWordSelected
+            ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+            : "bg-slate-50 hover:bg-indigo-50/70 text-slate-700 border-slate-200/90 hover:border-indigo-300";
+
+          return `
+            <button data-word="${w.word}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer ${btnClass}">
+              <span>${w.word}</span>
+              ${isMastered ? `<span class="w-1.5 h-1.5 rounded-full ${isWordSelected ? "bg-emerald-300" : "bg-emerald-500"}"></span>` : ""}
+            </button>
+          `;
+        })
+        .join("");
+
+      els.derivedWordsGrid.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedWordName = btn.dataset.word;
+          renderStudyWorkspace();
+        });
+      });
+
+      els.detailWord.textContent = currentWord.word;
+      els.detailPhonetic.textContent = currentWord.phonetic || "";
+      els.detailIeltsTag.textContent = currentWord.ielts_tag || "雅思核心";
+      els.detailDefinitions.textContent = (currentWord.definitions || []).join("；");
+      els.speakWordBtn.onclick = () => speakEnglish(currentWord.word);
+
+      // 收藏生词本按钮状态
+      const isStarred = state.starredWords.has(currentWord.word);
+      els.detailStarIcon.setAttribute("fill", isStarred ? "currentColor" : "none");
+      els.toggleStarWordBtn.className = isStarred
+        ? "p-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-500 transition cursor-pointer active:scale-95 shrink-0"
+        : "p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-amber-50 text-slate-400 hover:text-amber-500 transition cursor-pointer active:scale-95 shrink-0";
+      els.toggleStarWordBtn.onclick = () => {
+        if (state.starredWords.has(currentWord.word)) {
+          state.starredWords.delete(currentWord.word);
+          showToast(`已将 "${currentWord.word}" 移出生词本`);
+        } else {
+          state.starredWords.add(currentWord.word);
+          showToast(`已将 "${currentWord.word}" 加入生词本`);
+        }
+        saveProgressState();
+        renderStudyWorkspace();
+      };
+
+      // 已掌握按钮状态
+      const isMastered = state.masteredWords.has(currentWord.word);
+      if (isMastered) {
+        els.toggleMasteredBtn.className =
+          "flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer active:scale-[0.98]";
+        els.toggleMasteredBtn.innerHTML = `
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>已掌握（点击取消）</span>
+        `;
+      } else {
+        els.toggleMasteredBtn.className =
+          "flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 hover:bg-slate-800 text-white border border-transparent shadow-2xs transition cursor-pointer active:scale-[0.98]";
+        els.toggleMasteredBtn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>标记为已掌握</span>
+        `;
+      }
+
+      els.toggleMasteredBtn.onclick = () => {
+        if (state.masteredWords.has(currentWord.word)) {
+          state.masteredWords.delete(currentWord.word);
+          showToast(`已将 "${currentWord.word}" 设为待复习`);
+        } else {
+          state.masteredWords.add(currentWord.word);
+          recordWordStudyActivity(currentWord.word);
+          showToast(`已将 "${currentWord.word}" 标记为已掌握`);
+        }
+        saveProgressState();
+        renderRootList();
+        renderStudyWorkspace();
+      };
+
+      // 词素拆解色块
+      const morphemes = currentWord.morphemes || [];
+      els.morphemeFormulaContainer.innerHTML = morphemes
+        .map((m, idx) => {
+          let boxStyle = "bg-slate-100 border-slate-200 text-slate-800";
+          let labelStyle = "text-slate-500";
+          let roleText = "词素";
+          if (m.type === "prefix") {
+            boxStyle = "bg-indigo-50/90 border-indigo-200 text-indigo-900";
+            labelStyle = "text-indigo-600";
+            roleText = "前缀";
+          } else if (m.type === "root") {
+            boxStyle = "bg-amber-50 border-amber-300 text-amber-950 ring-1 ring-amber-200/60";
+            labelStyle = "text-amber-700";
+            roleText = "核心词根";
+          } else if (m.type === "suffix") {
+            boxStyle = "bg-emerald-50/90 border-emerald-200 text-emerald-900";
+            labelStyle = "text-emerald-600";
+            roleText = "后缀";
+          }
+
+          const plusSign = idx < morphemes.length - 1 ? `<span class="text-slate-300 font-bold text-base">+</span>` : "";
+          return `
+            <div class="px-3 py-2 rounded-xl border ${boxStyle} flex flex-col items-center min-w-[76px]">
+              <span class="text-[10px] font-semibold uppercase ${labelStyle}">${roleText}</span>
+              <span class="font-mono-code font-bold text-sm sm:text-base my-0.5">${m.part}</span>
+              <span class="text-[11px] sm:text-xs opacity-90 text-center">${m.meaning}</span>
+            </div>
+            ${plusSign}
+          `;
+        })
+        .join("");
+
+      els.detailLogic.textContent = currentWord.logic || "结合词根核心语义推导整词含义。";
+
+      const examples = currentWord.examples || [];
+      const wordRegex = new RegExp(`\\b(${currentWord.word}[a-z]*)\\b`, "gi");
+      els.examplesContainer.innerHTML = examples
+        .map(ex => {
+          const highlightedEn = (ex.en || "").replace(
+            wordRegex,
+            `<mark class="bg-indigo-100/80 text-indigo-900 font-semibold px-1 rounded">$1</mark>`
+          );
+          return `
+            <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50/90 border border-slate-200/70 hover:border-slate-300 transition">
+              <div class="flex items-start justify-between gap-3">
+                <p class="text-xs sm:text-base text-slate-800 leading-relaxed">${highlightedEn}</p>
+                <button data-speak-sentence="${(ex.en || "").replace(/"/g, "&quot;")}" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-white shrink-0 transition cursor-pointer" title="朗读例句">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                  </svg>
+                </button>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1.5">${ex.zh || ""}</p>
+            </div>
+          `;
+        })
+        .join("");
+
+      els.examplesContainer.querySelectorAll("button[data-speak-sentence]").forEach(btn => {
+        btn.addEventListener("click", () => speakEnglish(btn.dataset.speakSentence));
+      });
+
+      els.wordNoteInput.value = state.notes[currentWord.word] || "";
+      els.wordNoteInput.oninput = e => {
+        state.notes[currentWord.word] = e.target.value;
+        saveProgressState();
+        els.noteSavedIndicator.classList.remove("opacity-0");
+        clearTimeout(els.wordNoteInput._saveTimer);
+        els.wordNoteInput._saveTimer = setTimeout(() => {
+          els.noteSavedIndicator.classList.add("opacity-0");
+        }, 1200);
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 5B. 视图切换与今日背词流
+     * ============================================================================
+     */
+    function switchWorkspaceView(viewName) {
+      state.activeView = viewName;
+      updateMobileBottomNavState();
+
+      els.studyWorkspace.classList.toggle("hidden", viewName !== "study");
+      els.dailySessionWorkspace.classList.toggle("hidden", viewName !== "daily");
+      els.quizWorkspace.classList.toggle("hidden", viewName !== "quiz");
+
+      els.toggleQuizText.textContent = viewName === "quiz" ? "返回词根图谱" : "实战练习";
+      els.dailySessionBtnText.textContent = viewName === "daily" ? "返回图谱" : "今日背词";
+
+      if (viewName === "quiz") {
+        switchQuizSubMode(state.quizSubMode);
+      } else if (viewName === "daily") {
+        initDailyFlashcardSession(false);
+      }
+    }
+
+    function initDailyFlashcardSession(onlyStarred = false) {
+      const all = getAllWords();
+      let pool = onlyStarred
+        ? all.filter(w => state.starredWords.has(w.word))
+        : all.filter(w => !state.masteredWords.has(w.word));
+
+      if (!pool.length) {
+        pool = all;
+      }
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      state.dailySession.queue = shuffled.slice(0, Math.max(10, state.dailyGoal));
+      state.dailySession.currentIndex = 0;
+      renderDailyFlashcard();
+    }
+
+    function renderDailyFlashcard() {
+      const done = getTodayStudiedCount();
+      const goal = state.dailyGoal;
+      els.sessionDoneNum.textContent = done;
+      els.sessionGoalNum.textContent = goal;
+      els.dailySessionProgressBar.style.width = `${Math.min(100, Math.round((done / Math.max(1, goal)) * 100))}%`;
+
+      const queue = state.dailySession.queue;
+      if (!queue.length) {
+        initDailyFlashcardSession(false);
+        return;
+      }
+      const card = queue[state.dailySession.currentIndex % queue.length];
+      els.sessionCardRootTag.textContent = `词根提示：${card.root} (${card.rootMeaning})`;
+      els.sessionCardRootTag.classList.add("hidden");
+      els.sessionWordTitle.textContent = card.word;
+      els.sessionWordPhonetic.textContent = card.phonetic || "";
+      els.sessionSpeakBtn.onclick = () => speakEnglish(card.word);
+
+      const isStarred = state.starredWords.has(card.word);
+      els.sessionStarBtn.className = isStarred
+        ? "p-2 rounded-xl text-amber-500 bg-amber-50 transition cursor-pointer"
+        : "p-2 rounded-xl text-slate-400 hover:text-amber-500 hover:bg-amber-50 transition cursor-pointer";
+      els.sessionStarBtn.querySelector("svg").setAttribute("fill", isStarred ? "currentColor" : "none");
+      els.sessionStarBtn.onclick = () => {
+        if (state.starredWords.has(card.word)) {
+          state.starredWords.delete(card.word);
+          showToast("已移出生词本");
+        } else {
+          state.starredWords.add(card.word);
+          showToast("已加入生词本");
+        }
+        saveProgressState();
+        renderDailyFlashcard();
+      };
+
+      const ex = (card.examples || [])[0];
+      els.sessionContextHint.textContent = ex ? `"${ex.en}"` : `标签提示：${card.ielts_tag || "学术高频"}`;
+
+      els.sessionRevealArea.classList.add("hidden");
+      els.sessionPreRevealBtns.classList.remove("hidden");
+      els.sessionPostRevealBtns.classList.add("hidden");
+    }
+
+    function revealCurrentSessionCard() {
+      const queue = state.dailySession.queue;
+      const card = queue[state.dailySession.currentIndex % queue.length];
+      if (!card) return;
+      els.sessionCardRootTag.classList.remove("hidden");
+      els.sessionDefinitions.textContent = (card.definitions || []).join("；");
+      els.sessionMorphemeLine.innerHTML = (card.morphemes || [])
+        .map(m => {
+          const cls =
+            m.type === "prefix"
+              ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+              : m.type === "root"
+              ? "bg-amber-50 text-amber-800 border-amber-200 font-bold"
+              : "bg-emerald-50 text-emerald-700 border-emerald-200";
+          return `<span class="px-2 py-0.5 rounded border ${cls}">${m.part} (${m.meaning})</span>`;
+        })
+        .join("<span>+</span>");
+      els.sessionLogicText.textContent = `助记：${card.logic || ""}`;
+      const ex = (card.examples || [])[0];
+      els.sessionExampleFull.innerHTML = ex
+        ? `<p class="font-medium text-slate-800 mb-1">${ex.en}</p><p class="text-slate-500">${ex.zh}</p>`
+        : "暂无例句";
+
+      els.sessionRevealArea.classList.remove("hidden");
+      els.sessionPreRevealBtns.classList.add("hidden");
+      els.sessionPostRevealBtns.classList.remove("hidden");
+    }
+
+    function handleSessionRating(rating) {
+      const queue = state.dailySession.queue;
+      const card = queue[state.dailySession.currentIndex % queue.length];
+      if (!card) return;
+
+      recordWordStudyActivity(card.word);
+
+      if (rating === "easy") {
+        state.masteredWords.add(card.word);
+      } else if (rating === "vague") {
+        state.starredWords.add(card.word);
+        queue.push(card);
+      } else if (rating === "hard") {
+        state.starredWords.add(card.word);
+        queue.splice(state.dailySession.currentIndex + 2, 0, card);
+      }
+
+      saveProgressState();
+      renderRootList();
+      state.dailySession.currentIndex++;
+      renderDailyFlashcard();
+    }
+
+    /**
+     * ============================================================================
+     * 5C. 全局即时查词下拉框 & 学习打卡统计模态框
+     * ============================================================================
+     */
+    function renderInstantSearchDropdown(queryText) {
+      const q = queryText.trim().toLowerCase();
+      if (!q) {
+        els.instantSearchDropdown.classList.add("hidden");
+        return;
+      }
+      const all = getAllWords();
+      const matches = all
+        .filter(
+          w =>
+            w.word.toLowerCase().includes(q) ||
+            w.root.toLowerCase().includes(q) ||
+            (w.definitions || []).some(d => d.toLowerCase().includes(q)) ||
+            (w.ielts_tag || "").toLowerCase().includes(q)
+        )
+        .slice(0, 10);
+
+      if (!matches.length) {
+        els.instantSearchDropdown.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">未找到匹配 "${queryText}" 的词条</div>`;
+        els.instantSearchDropdown.classList.remove("hidden");
+        return;
+      }
+
+      els.instantSearchDropdown.innerHTML = matches
+        .map(
+          w => `
+          <button data-jump-root="${w.root_id}" data-jump-word="${w.word}" class="w-full text-left px-4 py-2.5 hover:bg-indigo-50/70 transition flex items-center justify-between gap-3 cursor-pointer">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm text-slate-900">${w.word}</span>
+                <span class="text-xs font-mono-code text-slate-400">${w.phonetic || ""}</span>
+                <span class="text-[11px] font-mono-code px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200/80">${w.root}</span>
+              </div>
+              <p class="text-xs text-slate-600 truncate mt-0.5">${(w.definitions || []).join("；")}</p>
+            </div>
+            <span class="text-xs text-indigo-600 font-medium shrink-0">查看拆解 →</span>
+          </button>
+        `
+        )
+        .join("");
+
+      els.instantSearchDropdown.classList.remove("hidden");
+
+      els.instantSearchDropdown.querySelectorAll("button[data-jump-word]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedRootId = btn.dataset.jumpRoot;
+          state.selectedWordName = btn.dataset.jumpWord;
+          els.instantSearchDropdown.classList.add("hidden");
+          switchWorkspaceView("study");
+          renderAll();
+        });
+      });
+    }
+
+    function openDailyStatsModal() {
+      const totalWords = lexiconData.reduce((acc, r) => acc + (r.words ? r.words.length : 0), 0);
+      els.modalTodayDone.textContent = getTodayStudiedCount();
+      els.modalTodayTarget.textContent = state.dailyGoal;
+      els.modalStreakDays.textContent = calculateStreakDays();
+      els.modalTotalMastered.textContent = state.masteredWords.size;
+      els.modalTotalLexicon.textContent = totalWords;
+      els.modalStarredCount.textContent = state.starredWords.size;
+
+      els.goalPresetBtns.querySelectorAll("button").forEach(btn => {
+        const g = Number(btn.dataset.goal);
+        btn.className =
+          g === state.dailyGoal
+            ? "px-3 py-1.5 rounded-lg text-xs font-mono-code font-semibold bg-indigo-600 text-white border border-indigo-600 transition cursor-pointer"
+            : "px-3 py-1.5 rounded-lg text-xs font-mono-code font-semibold bg-white text-slate-600 border border-slate-200 hover:border-indigo-300 transition cursor-pointer";
+      });
+
+      const cells = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const label = `${d.getMonth() + 1}/${d.getDate()}`;
+        const cnt = state.dailyHistory[key]?.count || 0;
+        let bg = "bg-slate-100 text-slate-400 border-slate-200/70";
+        if (cnt >= state.dailyGoal) bg = "bg-emerald-500 text-white border-emerald-600 font-bold";
+        else if (cnt > 0) bg = "bg-emerald-100 text-emerald-800 border-emerald-200 font-semibold";
+        cells.push(`
+          <div class="p-2 rounded-xl border text-center ${bg}">
+            <div class="text-[10px] opacity-80">${label}</div>
+            <div class="text-xs font-mono-code mt-0.5">${cnt}词</div>
+          </div>
+        `);
+      }
+      els.studyHeatmapGrid.innerHTML = cells.join("");
+
+      const allMap = new Map(getAllWords().map(w => [w.word, w]));
+      const starredArr = Array.from(state.starredWords)
+        .map(wordStr => allMap.get(wordStr))
+        .filter(Boolean);
+
+      if (!starredArr.length) {
+        els.starredWordsList.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">暂无生词，背词时点击星标按钮即可收藏到此处</div>`;
+      } else {
+        els.starredWordsList.innerHTML = starredArr
+          .map(
+            w => `
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50">
+              <div class="min-w-0">
+                <span class="font-bold text-xs sm:text-sm text-slate-800">${w.word}</span>
+                <span class="text-[11px] font-mono-code text-amber-700 ml-1.5">${w.root}</span>
+                <span class="text-xs text-slate-500 ml-2 truncate">${(w.definitions || []).join("；")}</span>
+              </div>
+              <button data-goto-starred="${w.word}" data-goto-root="${w.root_id}" class="text-xs text-indigo-600 hover:underline shrink-0 cursor-pointer">去学习</button>
+            </div>
+          `
+          )
+          .join("");
+
+        els.starredWordsList.querySelectorAll("button[data-goto-starred]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.selectedRootId = btn.dataset.gotoRoot;
+            state.selectedWordName = btn.dataset.gotoStarred;
+            els.dailyStatsModal.classList.add("hidden");
+            els.dailyStatsModal.classList.remove("flex");
+            switchWorkspaceView("study");
+            renderAll();
+          });
+        });
+      }
+
+      els.dailyStatsModal.classList.remove("hidden");
+      els.dailyStatsModal.classList.add("flex");
+    }
+
+    /**
+     * ============================================================================
+     * 6. 导入 JSON/CSV 至 IndexedDB、导出 JSON 与 15,000 词 Python 并发生成脚本
+     * ============================================================================
+     */
+    function getPythonBatchGeneratorScript() {
+      return [
+        "# -*- coding: utf-8 -*-",
+        '"""',
+        "RootCraft 15,000 词高并发生产流水线 (异步并发 + 断点续传 + 开源词表清洗)",
+        "运行前安装依赖: pip install openai tqdm pandas",
+        '"""',
+        "import os, json, asyncio, pandas as pd",
+        "from openai import AsyncOpenAI",
+        "",
+        'API_KEY = os.getenv("OPENAI_API_KEY", "your-api-key")',
+        'BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")',
+        'MODEL = "gpt-4o-mini"',
+        "CONCURRENCY = 12",
+        'CHECKPOINT_FILE = "checkpoint_15k.jsonl"',
+        'OUTPUT_JSON = "rootcraft_ielts_15k_lexicon.json"',
+        "",
+        "client = AsyncOpenAI(api_key=API_KEY, base_url=BASE_URL)",
+        "",
+        "def load_and_filter_15k(root_csv_path: str, vocab_15k_txt: str):",
+        "    with open(vocab_15k_txt, 'r', encoding='utf-8') as f:",
+        "        target_vocab = {line.strip().lower() for line in f if line.strip()}",
+        "    df = pd.read_csv(root_csv_path)",
+        "    grouped = {}",
+        "    for _, row in df.iterrows():",
+        "        word = str(row['word']).strip().lower()",
+        "        if word in target_vocab:",
+        "            root = str(row['root']).strip()",
+        "            grouped.setdefault(root, {'meaning': str(row.get('meaning', '')), 'words': []})",
+        "            if word not in grouped[root]['words']:",
+        "                grouped[root]['words'].append(word)",
+        "    return grouped",
+        "",
+        "async def enrich_root_group(sem, root, info, done_roots, f_out):",
+        "    if root in done_roots:",
+        "        return",
+        "    async with sem:",
+        "        prompt = f'请为词根 {root} ({info[\"meaning\"]}) 及派生词 {info[\"words\"][:35]} 生成 RootCraft JSON，含 morphemes(prefix/root/suffix)、logic 助记与雅思双语例句。'",
+        "        try:",
+        "            resp = await client.chat.completions.create(",
+        "                model=MODEL,",
+        "                messages=[{'role': 'user', 'content': prompt}],",
+        "                response_format={'type': 'json_object'},",
+        "                temperature=0.3,",
+        "            )",
+        "            record = json.loads(resp.choices[0].message.content)",
+        "            record['root_id'] = f'root_{abs(hash(root))}'",
+        "            f_out.write(json.dumps(record, ensure_ascii=False) + '\\n')",
+        "            f_out.flush()",
+        "        except Exception as e:",
+        "            print(f'[Error] {root}: {e}')",
+        "",
+        "async def main():",
+        "    done_roots = set()",
+        "    if os.path.exists(CHECKPOINT_FILE):",
+        "        with open(CHECKPOINT_FILE, 'r', encoding='utf-8') as f:",
+        "            for line in f:",
+        "                obj = json.loads(line)",
+        "                done_roots.add(obj.get('root', ''))",
+        "    print(f'已完成 {len(done_roots)} 组词根，支持随时中断续传。')",
+        "",
+        "if __name__ == '__main__':",
+        "    asyncio.run(main())"
+      ].join("\n");
+    }
+
+    function parseCsvToLexicon(csvText) {
+      const lines = csvText.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) throw new Error("CSV 文件内容为空");
+      const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
+      const rootIdx = headers.indexOf("root");
+      const wordIdx = headers.indexOf("word");
+      const defIdx = headers.indexOf("definition");
+      const meanIdx = headers.indexOf("root_meaning");
+      const catIdx = headers.indexOf("category");
+
+      if (rootIdx === -1 || wordIdx === -1) {
+        throw new Error("CSV 必须至少包含 root 和 word 两列");
+      }
+
+      const map = new Map();
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(",").map(c => c.trim());
+        const rootStr = cols[rootIdx];
+        const wordStr = cols[wordIdx];
+        if (!rootStr || !wordStr) continue;
+
+        if (!map.has(rootStr)) {
+          map.set(rootStr, {
+            root_id: "csv_" + rootStr.replace(/[^a-zA-Z0-9]/g, "_").toLowerCase(),
+            root: rootStr,
+            meaning: meanIdx !== -1 && cols[meanIdx] ? cols[meanIdx] : "核心词根",
+            category: catIdx !== -1 && cols[catIdx] ? cols[catIdx] : "雅思词汇",
+            origin: "开源 CSV 导入",
+            tip: `包含核心词根 ${rootStr} 的雅思派生词族。`,
+            words: []
+          });
+        }
+        map.get(rootStr).words.push({
+          word: wordStr,
+          phonetic: "",
+          pos: "",
+          ielts_tag: "导入词汇",
+          morphemes: [{ part: rootStr, type: "root", meaning: meanIdx !== -1 ? cols[meanIdx] : "词根" }],
+          logic: `包含词根 ${rootStr}`,
+          definitions: [defIdx !== -1 && cols[defIdx] ? cols[defIdx] : "待补充释义"],
+          examples: []
+        });
+      }
+      return Array.from(map.values());
+    }
+
+    async function handleImportFile(file) {
+      const mode = document.querySelector('input[name="importMode"]:checked').value;
+      els.importStatusBox.className = "text-xs p-3 rounded-xl border bg-indigo-50 border-indigo-200 text-indigo-700";
+      els.importStatusBox.textContent = "正在解析并异步写入 IndexedDB 大容量存储，请稍候...";
+      els.importStatusBox.classList.remove("hidden");
+
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const text = e.target.result;
+          let importedRoots = [];
+          if (file.name.toLowerCase().endsWith(".csv")) {
+            importedRoots = parseCsvToLexicon(text);
+          } else {
+            const parsed = JSON.parse(text);
+            importedRoots = Array.isArray(parsed) ? parsed : parsed.roots || [];
+          }
+
+          if (!importedRoots.length || !importedRoots[0].root || !Array.isArray(importedRoots[0].words)) {
+            throw new Error("数据结构不匹配：需要包含 root 和 words 数组的词根对象列表");
+          }
+
+          if (mode === "replace") {
+            lexiconData = importedRoots;
+            await RootCraftDB.saveLexiconBatch(lexiconData, true);
+          } else {
+            const existingMap = new Map(lexiconData.map(r => [r.root_id || r.root, r]));
+            for (const newRoot of importedRoots) {
+              const key = newRoot.root_id || newRoot.root;
+              if (existingMap.has(key)) {
+                const target = existingMap.get(key);
+                const wordSet = new Set(target.words.map(w => w.word.toLowerCase()));
+                for (const w of newRoot.words || []) {
+                  if (!wordSet.has(w.word.toLowerCase())) {
+                    target.words.push(w);
+                  }
+                }
+              } else {
+                lexiconData.push(newRoot);
+              }
+            }
+            await RootCraftDB.saveLexiconBatch(lexiconData, false);
+          }
+
+          const totalWords = lexiconData.reduce((acc, r) => acc + (r.words ? r.words.length : 0), 0);
+          state.selectedCategory = "全部词根";
+          state.visibleRootLimit = 40;
+          state.selectedRootId = lexiconData[0].root_id;
+          state.selectedWordName = lexiconData[0].words[0]?.word || "";
+          renderAll();
+
+          els.importStatusBox.className = "text-xs p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-700";
+          els.importStatusBox.textContent = `导入成功并已持久化至 IndexedDB！当前共 ${lexiconData.length} 组词根，累计 ${totalWords} 个雅思词汇。`;
+          showToast(`成功导入并同步 ${totalWords} 词汇至本地数据库`);
+        } catch (err) {
+          els.importStatusBox.className = "text-xs p-3 rounded-xl border bg-rose-50 border-rose-200 text-rose-700";
+          els.importStatusBox.textContent = `导入失败：${err.message}`;
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    /**
+     * ============================================================================
+     * 7. 实战练习模块（词根猜词 + 雅思易混词辨析）
+     * ============================================================================
+     */
+    function switchQuizSubMode(subMode) {
+      state.quizSubMode = subMode;
+      if (subMode === "deduction") {
+        els.tabDeductionBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition cursor-pointer";
+        els.tabDiscriminationBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+        els.deductionQuizPanel.classList.remove("hidden");
+        els.discriminationQuizPanel.classList.add("hidden");
+        if (!state.quiz.currentQuestion) generateDeductionQuestion();
+      } else {
+        els.tabDiscriminationBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition cursor-pointer";
+        els.tabDeductionBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+        els.discriminationQuizPanel.classList.remove("hidden");
+        els.deductionQuizPanel.classList.add("hidden");
+        renderDiscriminationQuestion();
+      }
+    }
+
+    function generateDeductionQuestion() {
+      const allWords = getAllWords();
+      if (allWords.length < 4) return;
+      const target = allWords[Math.floor(Math.random() * allWords.length)];
+
+      const distractors = [];
+      const shuffled = [...allWords].sort(() => Math.random() - 0.5);
+      for (const item of shuffled) {
+        if (item.word !== target.word && !distractors.some(d => d.definitions[0] === item.definitions[0])) {
+          distractors.push(item);
+        }
+        if (distractors.length === 3) break;
+      }
+
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+      state.quiz.currentQuestion = { target, options };
+      state.quiz.answered = false;
+
+      els.quizRootHint.textContent = target.root;
+      els.quizRootMeaningHint.textContent = target.rootMeaning;
+      els.quizTargetWord.textContent = target.word;
+      els.quizTargetPhonetic.textContent = target.phonetic || "";
+      els.quizFeedbackBox.classList.add("hidden");
+
+      els.quizOptionsContainer.innerHTML = options
+        .map(
+          (opt, i) => `
+          <button data-opt-word="${opt.word}" class="text-left p-4 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition flex items-start gap-3 cursor-pointer">
+            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 font-mono-code text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${String.fromCharCode(65 + i)}</span>
+            <span class="text-xs sm:text-sm font-medium text-slate-800">${(opt.definitions || []).join("；")}</span>
+          </button>
+        `
+        )
+        .join("");
+
+      els.quizOptionsContainer.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => handleDeductionAnswer(btn.dataset.optWord));
+      });
+    }
+
+    function handleDeductionAnswer(selectedWord) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+      state.quiz.total += 1;
+
+      const { target } = state.quiz.currentQuestion;
+      const isCorrect = selectedWord === target.word;
+      if (isCorrect) {
+        state.quiz.score += 1;
+        recordWordStudyActivity(target.word);
+      }
+      saveProgressState();
+
+      els.quizOptionsContainer.querySelectorAll("button").forEach(btn => {
+        const w = btn.dataset.optWord;
+        btn.disabled = true;
+        if (w === target.word) {
+          btn.className = "text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50/80 flex items-start gap-3";
+        } else if (w === selectedWord && !isCorrect) {
+          btn.className = "text-left p-4 rounded-xl border-2 border-rose-400 bg-rose-50/80 flex items-start gap-3";
+        } else {
+          btn.className = "text-left p-4 rounded-xl border border-slate-200 opacity-50 flex items-start gap-3";
+        }
+      });
+
+      els.quizFeedbackBox.classList.remove("hidden");
+      if (isCorrect) {
+        els.quizFeedbackBox.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50/70 text-sm space-y-1";
+        els.quizFeedbackTitle.className = "font-bold text-emerald-800";
+        els.quizFeedbackTitle.textContent = "推导正确！";
+      } else {
+        els.quizFeedbackBox.className = "p-4 rounded-xl border border-rose-200 bg-rose-50/70 text-sm space-y-1";
+        els.quizFeedbackTitle.className = "font-bold text-rose-800";
+        els.quizFeedbackTitle.textContent = `推导偏差，正确答案是：${(target.definitions || []).join("；")}`;
+      }
+      els.quizFeedbackDetail.textContent = `构词解析：${target.logic}`;
+    }
+
+    function renderDiscriminationQuestion() {
+      const idx = state.quiz.currentDiscIndex % CONFUSABLE_DISCRIMINATION_BANK.length;
+      const item = CONFUSABLE_DISCRIMINATION_BANK[idx];
+      state.quiz.discAnswered = false;
+
+      els.discProgressText.textContent = `${idx + 1} / ${CONFUSABLE_DISCRIMINATION_BANK.length}`;
+      els.discSentenceEn.textContent = item.sentenceEn;
+      els.discSentenceZh.textContent = item.sentenceZh;
+      els.discFeedbackBox.classList.add("hidden");
+
+      const shuffledOpts = [...item.options].sort(() => Math.random() - 0.5);
+      els.discOptionsContainer.innerHTML = shuffledOpts
+        .map(
+          (opt, i) => `
+          <button data-disc-opt="${opt}" class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition flex items-center gap-3 cursor-pointer">
+            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 font-mono-code text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span>
+            <span class="font-mono-code text-sm font-semibold text-slate-800">${opt}</span>
+          </button>
+        `
+        )
+        .join("");
+
+      els.discOptionsContainer.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.quiz.discAnswered) return;
+          state.quiz.discAnswered = true;
+          const chosen = btn.dataset.discOpt;
+          const isRight = chosen === item.answer;
+
+          els.discOptionsContainer.querySelectorAll("button").forEach(b => {
+            b.disabled = true;
+            const val = b.dataset.discOpt;
+            if (val === item.answer) {
+              b.className = "text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/80 flex items-center gap-3";
+            } else if (val === chosen && !isRight) {
+              b.className = "text-left p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50/80 flex items-center gap-3";
+            } else {
+              b.className = "text-left p-3.5 rounded-xl border border-slate-200 opacity-50 flex items-center gap-3";
+            }
+          });
+
+          els.discFeedbackBox.classList.remove("hidden");
+          els.discFeedbackBox.className = isRight
+            ? "p-4 rounded-xl border border-emerald-200 bg-emerald-50/70 text-sm space-y-1"
+            : "p-4 rounded-xl border border-rose-200 bg-rose-50/70 text-sm space-y-1";
+          els.discFeedbackTitle.className = isRight ? "font-bold text-emerald-800" : "font-bold text-rose-800";
+          els.discFeedbackTitle.textContent = isRight ? `辨析准确！填入 ${item.answer}` : `易混陷阱！正确单词为 ${item.answer}`;
+          els.discFeedbackDetail.textContent = item.explanation;
+        });
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 8. 移动端侧边栏控制与事件初始化
+     * ============================================================================
+     */
+    function openMobileSidebar() {
+      els.leftSidebar.classList.remove("-translate-x-full");
+      els.sidebarOverlay.classList.remove("hidden");
+    }
+
+    function closeMobileSidebar() {
+      els.leftSidebar.classList.add("-translate-x-full");
+      els.sidebarOverlay.classList.add("hidden");
+    }
+
+    function renderAll() {
+      updateProgressCounters();
+      renderCategoryTabs();
+      renderRootList();
+      renderStudyWorkspace();
+    }
+
+    function initEvents() {
+      let searchDebounceTimer = null;
+      els.searchInput.addEventListener("input", e => {
+        const val = e.target.value;
+        els.clearSearchBtn.classList.toggle("hidden", !val);
+        renderInstantSearchDropdown(val);
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          state.searchQuery = val;
+          state.visibleRootLimit = 40;
+          const filtered = getFilteredRoots();
+          if (filtered.length > 0) {
+            if (!filtered.some(r => r.root_id === state.selectedRootId)) {
+              state.selectedRootId = filtered[0].root_id;
+            }
+            const activeRoot = filtered.find(r => r.root_id === state.selectedRootId);
+            const q = state.searchQuery.trim().toLowerCase();
+            const matchedWord = (activeRoot.words || []).find(
+              w => w.word.toLowerCase().includes(q) || (w.definitions || []).some(d => d.toLowerCase().includes(q))
+            );
+            if (matchedWord) state.selectedWordName = matchedWord.word;
+          }
+          renderRootList();
+          renderStudyWorkspace();
+        }, 180);
+      });
+
+      els.searchInput.addEventListener("focus", e => {
+        if (e.target.value.trim()) renderInstantSearchDropdown(e.target.value);
+      });
+
+      document.addEventListener("click", e => {
+        if (!els.searchInput.contains(e.target) && !els.instantSearchDropdown.contains(e.target)) {
+          els.instantSearchDropdown.classList.add("hidden");
+        }
+      });
+
+      els.clearSearchBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        state.visibleRootLimit = 40;
+        els.searchInput.value = "";
+        els.clearSearchBtn.classList.add("hidden");
+        els.instantSearchDropdown.classList.add("hidden");
+        renderRootList();
+        renderStudyWorkspace();
+      });
+
+      // 今日目标与打卡统计模态框事件
+      els.openDailyStatsModalBtn.addEventListener("click", openDailyStatsModal);
+      els.closeDailyStatsModalBtn.addEventListener("click", () => {
+        els.dailyStatsModal.classList.add("hidden");
+        els.dailyStatsModal.classList.remove("flex");
+      });
+      els.dailyStatsModal.addEventListener("click", e => {
+        if (e.target === els.dailyStatsModal) {
+          els.dailyStatsModal.classList.add("hidden");
+          els.dailyStatsModal.classList.remove("flex");
+        }
+      });
+      els.goalPresetBtns.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.dailyGoal = Number(btn.dataset.goal);
+          saveProgressState();
+          openDailyStatsModal();
+          showToast(`每日背词目标已调整为 ${state.dailyGoal} 词`);
+        });
+      });
+      els.reviewStarredBtn.addEventListener("click", () => {
+        if (!state.starredWords.size) {
+          showToast("生词本目前为空，先收藏几个单词吧");
+          return;
+        }
+        els.dailyStatsModal.classList.add("hidden");
+        els.dailyStatsModal.classList.remove("flex");
+        switchWorkspaceView("daily");
+        initDailyFlashcardSession(true);
+      });
+
+      // 今日背词流按钮事件
+      els.startDailySessionBtn.addEventListener("click", () => {
+        switchWorkspaceView(state.activeView === "daily" ? "study" : "daily");
+      });
+      els.exitDailySessionBtn.addEventListener("click", () => switchWorkspaceView("study"));
+      els.sessionShowHintBtn.addEventListener("click", () => {
+        els.sessionCardRootTag.classList.remove("hidden");
+      });
+      els.sessionRevealBtn.addEventListener("click", revealCurrentSessionCard);
+      els.rateHardBtn.addEventListener("click", () => handleSessionRating("hard"));
+      els.rateVagueBtn.addEventListener("click", () => handleSessionRating("vague"));
+      els.rateEasyBtn.addEventListener("click", () => handleSessionRating("easy"));
+
+      els.mobileMenuBtn.addEventListener("click", openMobileSidebar);
+      els.sidebarOverlay.addEventListener("click", closeMobileSidebar);
+
+      // 移动端底部导航栏事件
+      els.navRootsTab.addEventListener("click", openMobileSidebar);
+      els.navStudyTab.addEventListener("click", () => {
+        closeMobileSidebar();
+        switchWorkspaceView("study");
+      });
+      els.navDailyTab.addEventListener("click", () => {
+        closeMobileSidebar();
+        switchWorkspaceView("daily");
+      });
+      els.navQuizTab.addEventListener("click", () => {
+        closeMobileSidebar();
+        switchWorkspaceView("quiz");
+      });
+      els.navManageTab.addEventListener("click", () => {
+        closeMobileSidebar();
+        openDailyStatsModal();
+      });
+
+      els.toggleQuizBtn.addEventListener("click", () => {
+        switchWorkspaceView(state.activeView === "quiz" ? "study" : "quiz");
+      });
+      els.backToStudyBtn.addEventListener("click", () => switchWorkspaceView("study"));
+
+      els.tabDeductionBtn.addEventListener("click", () => switchQuizSubMode("deduction"));
+      els.tabDiscriminationBtn.addEventListener("click", () => switchQuizSubMode("discrimination"));
+      els.nextQuizBtn.addEventListener("click", generateDeductionQuestion);
+      els.nextDiscBtn.addEventListener("click", () => {
+        state.quiz.currentDiscIndex++;
+        renderDiscriminationQuestion();
+      });
+
+      els.prevWordBtn.addEventListener("click", () => stepWordInCurrentRoot(-1));
+      els.nextWordBtn.addEventListener("click", () => stepWordInCurrentRoot(1));
+
+      let touchStartX = 0;
+      els.wordDetailCard.addEventListener("touchstart", e => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      els.wordDetailCard.addEventListener("touchend", e => {
+        const deltaX = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(deltaX) > 65) {
+          stepWordInCurrentRoot(deltaX < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      document.addEventListener("keydown", e => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          els.searchInput.focus();
+          return;
+        }
+        if (state.activeView !== "study" || document.activeElement === els.searchInput || document.activeElement === els.wordNoteInput) return;
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          stepWordInCurrentRoot(e.key === "ArrowRight" ? 1 : -1);
+        }
+      });
+
+      els.openImportModalBtn.addEventListener("click", () => {
+        els.importStatusBox.classList.add("hidden");
+        els.importModal.classList.remove("hidden");
+        els.importModal.classList.add("flex");
+      });
+      els.closeImportModalBtn.addEventListener("click", () => {
+        els.importModal.classList.add("hidden");
+        els.importModal.classList.remove("flex");
+      });
+      els.importModal.addEventListener("click", e => {
+        if (e.target === els.importModal) {
+          els.importModal.classList.add("hidden");
+          els.importModal.classList.remove("flex");
+        }
+      });
+      els.lexiconFileInput.addEventListener("change", e => {
+        if (e.target.files && e.target.files[0]) {
+          handleImportFile(e.target.files[0]);
+          e.target.value = "";
+        }
+      });
+      els.importDropZone.addEventListener("dragover", e => {
+        e.preventDefault();
+        els.importDropZone.classList.add("border-indigo-500", "bg-indigo-50/40");
+      });
+      els.importDropZone.addEventListener("dragleave", () => {
+        els.importDropZone.classList.remove("border-indigo-500", "bg-indigo-50/40");
+      });
+      els.importDropZone.addEventListener("drop", e => {
+        e.preventDefault();
+        els.importDropZone.classList.remove("border-indigo-500", "bg-indigo-50/40");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleImportFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      els.openJsonModalBtn.addEventListener("click", () => {
+        els.jsonPreviewCode.textContent = JSON.stringify(lexiconData.slice(0, 6), null, 2) + `\n\n// ... 共 ${lexiconData.length} 组词根，请点击“导出完整 JSON”下载全部数据`;
+        els.pythonScriptCode.textContent = getPythonBatchGeneratorScript();
+        els.jsonModal.classList.remove("hidden");
+        els.jsonModal.classList.add("flex");
+      });
+      els.closeJsonModalBtn.addEventListener("click", () => {
+        els.jsonModal.classList.add("hidden");
+        els.jsonModal.classList.remove("flex");
+      });
+      els.jsonModal.addEventListener("click", e => {
+        if (e.target === els.jsonModal) {
+          els.jsonModal.classList.add("hidden");
+          els.jsonModal.classList.remove("flex");
+        }
+      });
+
+      els.copyJsonBtn.addEventListener("click", () => {
+        copyTextSafely(JSON.stringify(lexiconData, null, 2), "已复制完整词库 JSON 到剪贴板");
+      });
+      els.downloadJsonBtn.addEventListener("click", () => {
+        downloadFileSafely(JSON.stringify(lexiconData, null, 2), "rootcraft_ielts_15k_lexicon.json", "application/json");
+        showToast("已触发下载 rootcraft_ielts_15k_lexicon.json");
+      });
+      els.copyPythonBtn.addEventListener("click", () => {
+        copyTextSafely(getPythonBatchGeneratorScript(), "已复制 15K Python 并发脚本");
+      });
+      els.downloadPythonBtn.addEventListener("click", () => {
+        downloadFileSafely(getPythonBatchGeneratorScript(), "build_15k_ielts_lexicon.py", "text/x-python");
+        showToast("已下载 build_15k_ielts_lexicon.py");
+      });
+
+      els.resetProgressBtn.addEventListener("click", async () => {
+        await RootCraftDB.clearAll();
+        lexiconData = JSON.parse(JSON.stringify(BASE_LEXICON_DATA));
+        await RootCraftDB.saveLexiconBatch(lexiconData, true);
+        state.masteredWords = new Set();
+        state.starredWords = new Set();
+        state.notes = {};
+        state.dailyGoal = 20;
+        state.dailyHistory = {};
+        state.quiz.score = 0;
+        state.quiz.total = 0;
+        state.quiz.currentQuestion = null;
+        state.selectedCategory = "全部词根";
+        state.visibleRootLimit = 40;
+        state.selectedRootId = lexiconData[0].root_id;
+        state.selectedWordName = lexiconData[0].words[0].word;
+        renderAll();
+        els.jsonModal.classList.add("hidden");
+        els.jsonModal.classList.remove("flex");
+        showToast("已重置 IndexedDB 词库、打卡记录与生词本");
+      });
+    }
+
+    async function bootstrapApp() {
+      initEvents();
+      try {
+        const storedLexicon = await RootCraftDB.getAllLexicon();
+        if (storedLexicon && storedLexicon.length > 0) {
+          lexiconData = storedLexicon;
+        } else {
+          await RootCraftDB.saveLexiconBatch(lexiconData, true);
+        }
+        const savedMastered = await RootCraftDB.getMeta("masteredWords", []);
+        const savedStarred = await RootCraftDB.getMeta("starredWords", []);
+        const savedNotes = await RootCraftDB.getMeta("notes", {});
+        const savedGoal = await RootCraftDB.getMeta("dailyGoal", 20);
+        const savedHistory = await RootCraftDB.getMeta("dailyHistory", {});
+        const savedQuiz = await RootCraftDB.getMeta("quizStats", { score: 0, total: 0 });
+        state.masteredWords = new Set(savedMastered);
+        state.starredWords = new Set(savedStarred);
+        state.notes = savedNotes || {};
+        state.dailyGoal = savedGoal || 20;
+        state.dailyHistory = savedHistory || {};
+        state.quiz.score = savedQuiz.score || 0;
+        state.quiz.total = savedQuiz.total || 0;
+        state.selectedRootId = lexiconData[0]?.root_id || "";
+        state.selectedWordName = lexiconData[0]?.words?.[0]?.word || "";
+      } catch (err) {
+        console.warn("IndexedDB fallback to memory:", err);
+      }
+      renderAll();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      bootstrapApp();
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
