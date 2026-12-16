@@ -1,0 +1,11 @@
+{
+  "name": "rootcraft-ielts",
+  "version": "1.0.0",
+  "description": "RootCraft IELTS 15K 词根词缀精研 App",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}
